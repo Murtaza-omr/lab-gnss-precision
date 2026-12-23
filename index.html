@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html data-mz-theme="orbit" lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,6 +74,29 @@ footer{margin:26px 0 90px;padding:20px;border:1px solid var(--line);border-radiu
 #sabSugg button{background:rgba(16,217,163,.13);color:#a7f3d0;border:1px solid rgba(16,217,163,.4);border-radius:99px;padding:6px 12px;min-height:40px;cursor:pointer;font-family:inherit;font-size:.85rem}
 #sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}#sabInput{flex:1;min-width:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== MORTADA ANIMATION SYSTEM v1 (2026-12-23) — طبقة أنيميشن موحدة، المحتوى ظاهر افتراضياً ===== */
+#mzCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+#mzGlow{position:fixed;top:0;left:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(56,189,248,.14),rgba(16,217,163,.07) 42%,transparent 68%);mix-blend-mode:screen;will-change:transform}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:3px;width:0;z-index:1200;background:linear-gradient(90deg,#10d9a3,#38bdf8,#a78bfa);box-shadow:0 0 12px rgba(56,189,248,.8);pointer-events:none}
+.wrap{position:relative;z-index:1}
+@keyframes mzIn{from{opacity:.35;transform:translateY(16px) scale(.995)}to{opacity:1;transform:none}}
+.mz-in{animation:mzIn .75s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--mz-i,0)*70ms)}
+.mz-tilt{position:relative;transform-style:preserve-3d;will-change:transform}
+.mz-tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(125,211,252,.20),transparent 62%)}
+.mz-tilt:hover::after,.mz-tilt:focus-within::after{opacity:1}
+@keyframes mzPulse{0%{box-shadow:0 0 0 0 rgba(16,217,163,.55)}100%{box-shadow:0 0 0 16px rgba(16,217,163,0)}}
+.mz-updated{animation:mzPulse .8s ease-out 1}
+.gauge>div,.progress>div{position:relative;overflow:hidden}
+.gauge>div::after,.progress>div::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.45) 50%,transparent 80%);transform:translateX(-120%);animation:mzShine 2.6s ease-in-out infinite}
+@keyframes mzShine{55%,100%{transform:translateX(120%)}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);transition:left .55s ease;pointer-events:none}
+.btn:hover::after,.btn:focus-visible::after{left:120%}
+section.panel,section{position:relative}
+.mz-accent::before{content:"";position:absolute;top:-1px;inset-inline-start:24px;height:2px;width:0;border-radius:99px;background:linear-gradient(90deg,#10d9a3,#38bdf8,#a78bfa);transition:width 1s cubic-bezier(.22,1,.36,1)}
+.mz-accent.mz-seen::before{width:min(220px,45%)}
+@media(prefers-reduced-motion:reduce){#mzCanvas,#mzGlow{display:none}.mz-in,.mz-updated,.gauge>div::after,.progress>div::after{animation:none!important}.mz-tilt{transform:none!important}}
 </style>
 </head>
 <body>
@@ -1558,6 +1581,101 @@ logEvent("فُتح المختبر بعيّنة اصطناعية موسومة ("+
          "Lab opened with labeled synthetic sample ("+sats.length+" satellites)");
 sabSuggestions();applyAriaLabels();updateProvTags();renderAll();
 }
+</script>
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v1 ===== */
+(function(){
+"use strict";
+var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var fine=matchMedia("(pointer: fine)").matches;
+var theme=document.documentElement.dataset.mzTheme||"orbit";
+/* شريط تقدم التمرير */
+var bar=document.createElement("div");bar.id="mzScroll";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+var ticking=false;
+function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;
+ var h=document.documentElement,max=h.scrollHeight-innerHeight;
+ bar.style.width=(max>0?Math.min(100,scrollY/max*100):0)+"%";});}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+/* دخول متدرج — المحتوى ظاهر أصلاً، الحركة تحسين فقط */
+if(!reduced){var items=document.querySelectorAll("header.hero,header.top,section.panel,section,.card,.kpi,.tile");
+ items.forEach(function(el,i){if(i<28){el.style.setProperty("--mz-i",Math.min(i,10));el.classList.add("mz-in");}});}
+/* خط لهجة الأقسام عند الظهور (بدون إخفاء) */
+var secs=document.querySelectorAll("section.panel,section");
+secs.forEach(function(s){s.classList.add("mz-accent");});
+if("IntersectionObserver" in window&&!reduced){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("mz-seen");io.unobserve(e.target);}});},{threshold:.12});
+ secs.forEach(function(s){io.observe(s);});}else{secs.forEach(function(s){s.classList.add("mz-seen");});}
+if(reduced)return;
+/* خلفية حية + إضاءة مؤشر */
+var cv=document.createElement("canvas");cv.id="mzCanvas";cv.setAttribute("aria-hidden","true");document.body.prepend(cv);
+var glow=document.createElement("div");glow.id="mzGlow";glow.setAttribute("aria-hidden","true");document.body.prepend(glow);
+var ctx=cv.getContext("2d"),W=0,H=0,pts=[],raf=0,running=true,t0=performance.now();
+var px=innerWidth/2,py=innerHeight/3,gx=px,gy=py,hasP=false;
+var COLORS=["16,217,163","56,189,248","167,139,250"];
+function resize(){var dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
+ var n=Math.max(26,Math.min(72,Math.round(W*H/26000)));pts=[];
+ for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.8+.7,c:COLORS[i%3],ph:Math.random()*6.28});}
+resize();addEventListener("resize",resize,{passive:true});
+addEventListener("pointermove",function(e){px=e.clientX;py=e.clientY;hasP=true;},{passive:true});
+function frame(now){if(!running)return;var t=(now-t0)/1000;ctx.clearRect(0,0,W,H);
+ /* مدارات إهليجية دوّارة بهوية المختبر */
+ if(theme==="orbit"){var cx=W*.82,cy=H*.16;
+  for(var o=0;o<3;o++){ctx.beginPath();ctx.strokeStyle="rgba("+COLORS[o]+",.20)";ctx.lineWidth=1;
+   ctx.ellipse(cx,cy,90+o*55,34+o*22,-.5+Math.sin(t*.12+o)*.06,0,6.283);ctx.stroke();
+   var a=t*(.35-o*.07)+o*2.1,sx=cx+Math.cos(a)*(90+o*55)*Math.cos(-.5)-Math.sin(a)*(34+o*22)*Math.sin(-.5),
+       sy=cy+Math.cos(a)*(90+o*55)*Math.sin(-.5)+Math.sin(a)*(34+o*22)*Math.cos(-.5);
+   ctx.beginPath();ctx.fillStyle="rgba("+COLORS[o]+",.95)";ctx.arc(sx,sy,3,0,6.283);ctx.fill();
+   ctx.beginPath();ctx.fillStyle="rgba("+COLORS[o]+",.22)";ctx.arc(sx,sy,9,0,6.283);ctx.fill();}}
+ /* جسيمات وروابط */
+ for(var i=0;i<pts.length;i++){var p=pts[i];
+  if(hasP){var dx=p.x-px,dy=p.y-py,d2=dx*dx+dy*dy;
+   if(d2<19600&&d2>1){var d=Math.sqrt(d2),f=(140-d)/140*.55;p.vx+=dx/d*f*.06;p.vy+=dy/d*f*.06;}}
+  p.vx*=.985;p.vy*=.985;if(Math.abs(p.vx)<.06)p.vx+=(Math.random()-.5)*.02;if(Math.abs(p.vy)<.06)p.vy+=(Math.random()-.5)*.02;
+  p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+  var tw=.55+.45*Math.sin(t*1.6+p.ph);
+  ctx.beginPath();ctx.fillStyle="rgba("+p.c+","+(.75*tw)+")";ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();
+  for(var j=i+1;j<pts.length;j++){var q=pts[j],lx=p.x-q.x,ly=p.y-q.y,ld=lx*lx+ly*ly;
+   if(ld<12100){ctx.beginPath();ctx.strokeStyle="rgba(125,211,252,"+(.14*(1-ld/12100))+")";ctx.lineWidth=1;
+    ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}}
+ gx+=(px-gx)*.08;gy+=(py-gy)*.08;glow.style.transform="translate("+gx+"px,"+gy+"px)";
+ raf=requestAnimationFrame(frame);}
+raf=requestAnimationFrame(frame);
+document.addEventListener("visibilitychange",function(){running=!document.hidden;
+ if(running){t0=performance.now()- (t0?0:0);raf=requestAnimationFrame(frame);}else cancelAnimationFrame(raf);});
+/* Tilt ثلاثي + لمعان يتبع المؤشر داخل البطاقة */
+var tiltSel=".card,.kpi,.tile,.lab-card,.labcard";
+if(fine){document.addEventListener("pointermove",function(e){var el=e.target.closest?e.target.closest(tiltSel):null;
+ if(!el||el.closest("#sabPanel"))return;var r=el.getBoundingClientRect();if(r.width>560)return;
+ var rx=((e.clientY-r.top)/r.height-.5)*-7,ry=((e.clientX-r.left)/r.width-.5)*9;
+ el.classList.add("mz-tilt");
+ el.style.transform="perspective(900px) rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg) translateY(-3px)";
+ el.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
+ el.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");},{passive:true});
+ document.addEventListener("pointerout",function(e){var el=e.target.closest?e.target.closest(tiltSel):null;
+  if(el&&!el.contains(e.relatedTarget))el.style.transform="";},{passive:true});
+ /* أزرار مغناطيسية */
+ document.addEventListener("pointermove",function(e){var b=e.target.closest?e.target.closest(".btn"):null;if(!b)return;
+  var r=b.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;
+  b.style.transform="translate("+(dx*5).toFixed(1)+"px,"+(dy*4-2).toFixed(1)+"px)";},{passive:true});
+ document.addEventListener("pointerout",function(e){var b=e.target.closest?e.target.closest(".btn"):null;
+  if(b&&!b.contains(e.relatedTarget))b.style.transform="";},{passive:true});}
+/* نبض + عدّاد عند تغيّر قيم المؤشرات الحقيقية */
+function pulse(el){el.classList.remove("mz-updated");void el.offsetWidth;el.classList.add("mz-updated");}
+function countTo(el,to){var from=parseFloat(el.dataset.mzVal||"NaN");el.dataset.mzVal=to;
+ if(!isFinite(from)||from===to||el.dataset.mzAnim)return;
+ var dec=(String(to).split(".")[1]||"").length,start=performance.now();el.dataset.mzAnim="1";
+ (function step(now){var p=Math.min(1,(now-start)/550),e=1-Math.pow(1-p,3);
+  el.textContent=(from+(to-from)*e).toFixed(dec);
+  if(p<1)requestAnimationFrame(step);else{el.textContent=String(to);delete el.dataset.mzAnim;}})(start);}
+var mo=new MutationObserver(function(muts){var seen=new Set();
+ muts.forEach(function(m){var el=m.target.nodeType===1?m.target:m.target.parentElement;
+  if(!el||el.closest("#sabPanel,#sabBall"))return;
+  var card=el.closest(".card,.kpi,.tile");if(card&&!seen.has(card)){seen.add(card);pulse(card);}
+  var num=el.closest(".kpi,.num");if(num&&num.children.length===0){var v=parseFloat(num.textContent.trim());
+   if(isFinite(v)&&/^-?[\d.]+$/.test(num.textContent.trim()))countTo(num,v);}});});
+var dash=document.querySelector("#kpis,.kpis,.dash,main,.wrap");
+if(dash)mo.observe(dash,{childList:true,subtree:true,characterData:true});
+})();
 </script>
 </body>
 </html>

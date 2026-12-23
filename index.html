@@ -97,11 +97,95 @@ section.panel,section{position:relative}
 .mz-accent::before{content:"";position:absolute;top:-1px;inset-inline-start:24px;height:2px;width:0;border-radius:99px;background:linear-gradient(90deg,#10d9a3,#38bdf8,#a78bfa);transition:width 1s cubic-bezier(.22,1,.36,1)}
 .mz-accent.mz-seen::before{width:min(220px,45%)}
 @media(prefers-reduced-motion:reduce){#mzCanvas,#mzGlow{display:none}.mz-in,.mz-updated,.gauge>div::after,.progress>div::after{animation:none!important}.mz-tilt{transform:none!important}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (2026-12-23) — إعادة تصميم جذرية: حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+body{background:
+ radial-gradient(900px 600px at 90% -5%,rgba(167,139,250,.45),transparent 60%),
+ radial-gradient(900px 600px at 5% 0%,rgba(16,217,163,.38),transparent 58%),
+ radial-gradient(800px 700px at 50% 45%,rgba(56,189,248,.20),transparent 65%),
+ linear-gradient(180deg,#04081a,#071228 55%,#03061a)!important;background-attachment:fixed}
+#mzCanvas{z-index:3!important;opacity:.5;filter:saturate(1.7) brightness(1.6)}
+.wrap{position:relative;z-index:2}
+/* إطار متدرج دوّار حول البطل */
+header.hero,header.top{position:relative;border-radius:30px;padding:26px 20px 30px;margin-top:10px;
+ background:linear-gradient(160deg,rgba(13,30,64,.78),rgba(8,16,40,.66) 55%,rgba(30,16,64,.72))!important;
+ -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+ border:1px solid rgba(125,211,252,.45)!important;overflow:hidden;
+ box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 60px rgba(56,189,248,.22),inset 0 1px 0 rgba(255,255,255,.18)}
+header.hero::before,header.top::before{content:"";position:absolute;inset:-2px;border-radius:32px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#10d9a3,#38bdf8,#a78bfa,#f472b6,#10d9a3);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mzSpin 5s linear infinite}
+@keyframes mzSpin{to{--mz-ang:360deg}}
+/* مشهد البطل المتحرك الكبير */
+.mz-scene{position:relative;height:320px;margin:14px 0 6px;border-radius:24px;overflow:hidden;
+ background:radial-gradient(420px 260px at 50% 62%,rgba(56,189,248,.30),transparent 70%),
+ radial-gradient(300px 200px at 85% 15%,rgba(167,139,250,.35),transparent 70%),
+ radial-gradient(280px 200px at 12% 20%,rgba(16,217,163,.30),transparent 70%),
+ linear-gradient(180deg,rgba(4,10,30,.55),rgba(6,14,38,.25));
+ border:1px solid rgba(125,211,252,.35);box-shadow:inset 0 0 60px rgba(56,189,248,.18)}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.14em;
+ font-size:.8rem;color:#d9f4ff;text-shadow:0 2px 14px rgba(56,189,248,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:300px}}
+/* عنوان ضخم بتدرج منساب */
+.hero h1,h1 .grad{font-size:clamp(2rem,8.5vw,3.4rem)!important;line-height:1.2;font-weight:1000;
+ background:linear-gradient(90deg,#34f5c5,#38bdf8,#a78bfa,#f472b6,#34f5c5);background-size:300% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent!important;
+ animation:mzFlow 6s linear infinite;filter:drop-shadow(0 4px 22px rgba(56,189,248,.35))}
+@keyframes mzFlow{to{background-position:300% 0}}
+.badge{border-color:rgba(52,245,197,.6)!important;background:rgba(16,217,163,.18)!important;color:#baffec!important;
+ box-shadow:0 0 18px rgba(16,217,163,.35);animation:mzBadge 2.4s ease-in-out infinite}
+@keyframes mzBadge{0%,100%{box-shadow:0 0 10px rgba(16,217,163,.25)}50%{box-shadow:0 0 26px rgba(16,217,163,.65)}}
+/* زجاجية حقيقية + توهج نابض للبطاقات والأقسام */
+section.panel,section .glass,.glass,footer{
+ background:linear-gradient(160deg,rgba(18,36,76,.62),rgba(9,18,44,.58))!important;
+ -webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);
+ border:1px solid rgba(125,211,252,.38)!important;border-radius:24px!important;
+ box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 34px rgba(56,189,248,.13),inset 0 1px 0 rgba(255,255,255,.14)}
+.card,.kpi,.tile,.lab-card,.labcard{position:relative;overflow:hidden;
+ background:linear-gradient(155deg,rgba(56,189,248,.20),rgba(16,217,163,.10) 45%,rgba(167,139,250,.20))!important;
+ border:1px solid rgba(125,211,252,.5)!important;border-radius:18px!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 24px rgba(56,189,248,.18);
+ animation:mzGlowPulse 3.6s ease-in-out infinite}
+.card:nth-child(2n),.kpi:nth-child(2n){animation-delay:1.2s}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:2.2s}
+@keyframes mzGlowPulse{0%,100%{box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 14px rgba(56,189,248,.14)}
+ 50%{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 38px rgba(16,217,163,.42)}}
+.card::before,.kpi::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;
+ background:linear-gradient(90deg,#10d9a3,#38bdf8,#a78bfa,#f472b6,#10d9a3);background-size:250% 100%;
+ animation:mzFlow 4s linear infinite}
+.kpi,.kpi .num,.num{font-size:1.9rem!important;font-weight:1000;
+ background:linear-gradient(90deg,#a7f3d0,#7dd3fc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+/* عناوين أقسام بخط لهجة منساب */
+section.panel h2,section h2{position:relative;padding-bottom:10px;font-size:1.55rem!important}
+section.panel h2::after,section h2::after{content:"";position:absolute;bottom:0;inset-inline-start:0;height:4px;width:min(240px,55%);
+ border-radius:99px;background:linear-gradient(90deg,#10d9a3,#38bdf8,#a78bfa,#f472b6,#10d9a3);background-size:250% 100%;
+ animation:mzFlow 3.5s linear infinite;box-shadow:0 0 16px rgba(56,189,248,.7)}
+svg.ico,h2 .ic{filter:drop-shadow(0 0 8px rgba(56,189,248,.8))}
+/* أزرار بتدرج حي ولمعة قوية مستمرة */
+.btn,.langbtn{background:linear-gradient(90deg,#059669,#0ea5b7,#2563eb,#7c3aed,#059669)!important;background-size:280% 100%!important;
+ color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;font-weight:900;
+ box-shadow:0 10px 28px rgba(37,99,235,.45),0 0 22px rgba(16,217,163,.3);animation:mzFlow 5s linear infinite}
+.btn.alt{background:linear-gradient(90deg,rgba(56,189,248,.35),rgba(167,139,250,.35),rgba(16,217,163,.35),rgba(56,189,248,.35))!important;background-size:280% 100%!important;color:#eaf7ff!important}
+.btn::after{animation:mzBtnShine 2.8s ease-in-out infinite;left:-60%}
+@keyframes mzBtnShine{0%{left:-60%}55%,100%{left:130%}}
+/* شريط تنقل زجاجي مضيء */
+.secnav,.nav{background:rgba(7,16,40,.72)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+ border:1px solid rgba(125,211,252,.45)!important;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 26px rgba(56,189,248,.2)}
+.secnav a,.nav a{border-color:rgba(125,211,252,.5)!important;background:rgba(56,189,248,.16)!important}
+.gauge,.progress{box-shadow:inset 0 0 12px rgba(0,0,0,.6),0 0 16px rgba(56,189,248,.25)}
+.gauge>div,.progress>div{background:linear-gradient(90deg,#10d9a3,#38bdf8,#a78bfa,#f472b6,#10d9a3)!important;background-size:250% 100%!important;animation:mzFlow 3s linear infinite}
+@media(prefers-reduced-motion:reduce){header.hero::before,header.top::before,.hero h1,h1 .grad,.badge,.card,.kpi,.btn,.langbtn,
+ section.panel h2::after,section h2::after,.gauge>div,.progress>div,.btn::after{animation:none!important}}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hero">
+  <div class="mz-scene" id="mzScene" aria-hidden="true"><div class="mz-cap">GPS · GLONASS · GALILEO · BEIDOU — LIVE ORBITS</div></div>
   <div class="row" style="justify-content:space-between">
     <span class="badge">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 02</span>
     <button class="btn alt" id="langBtn" type="button">English</button>
@@ -1677,5 +1761,73 @@ var dash=document.querySelector("#kpis,.kpis,.dash,main,.wrap");
 if(dash)mo.observe(dash,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+
+<script>
+/* ===== MORTADA ANIMATION v2 — مشهد مدارات GNSS كبير متحرك ===== */
+(function(){"use strict";
+var host=document.getElementById("mzScene");if(!host)return;
+var cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");host.prepend(cv);
+var ctx=cv.getContext("2d"),W=0,H=0,raf=0,running=true;
+var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var stars=[];for(var i=0;i<130;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.7+.5,p:Math.random()*6.28});
+var ORBITS=[{c:"52,245,197",rx:.46,ry:.17,rot:-.42,sp:.55,n:3,label:"GPS"},
+ {c:"56,189,248",rx:.40,ry:.30,rot:.35,sp:-.42,n:3,label:"Galileo"},
+ {c:"196,181,253",rx:.48,ry:.12,rot:.9,sp:.34,n:2,label:"BeiDou"},
+ {c:"244,114,182",rx:.34,ry:.38,rot:-1.05,sp:-.3,n:2,label:"GLONASS"}];
+function resize(){var r=host.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+ W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+resize();addEventListener("resize",resize,{passive:true});
+function earth(cx,cy,R,t){
+ var g=ctx.createRadialGradient(cx-R*.4,cy-R*.45,R*.1,cx,cy,R);
+ g.addColorStop(0,"#7dd3fc");g.addColorStop(.45,"#2563eb");g.addColorStop(.8,"#172554");g.addColorStop(1,"#0b1030");
+ ctx.beginPath();ctx.fillStyle=g;ctx.shadowColor="rgba(56,189,248,.95)";ctx.shadowBlur=46;
+ ctx.arc(cx,cy,R,0,6.283);ctx.fill();ctx.shadowBlur=0;
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();
+ ctx.strokeStyle="rgba(167,243,208,.55)";ctx.lineWidth=1.3;
+ for(var i=-3;i<=3;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(i*.45+t*.25))+.1,R,0,0,6.283);ctx.stroke();}
+ for(var j=-2;j<=2;j++){ctx.beginPath();ctx.ellipse(cx,cy+j*R*.34,R,R*.16,0,0,6.283);ctx.stroke();}
+ var sh=ctx.createRadialGradient(cx+R*.55,cy+R*.5,R*.1,cx,cy,R*1.25);
+ sh.addColorStop(0,"rgba(2,6,23,.75)");sh.addColorStop(.6,"rgba(2,6,23,0)");
+ ctx.fillStyle=sh;ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.restore();
+ ctx.beginPath();ctx.strokeStyle="rgba(125,211,252,.9)";ctx.lineWidth=2;ctx.arc(cx,cy,R,0,6.283);ctx.stroke();
+ /* نبض إشارة من الأرض */
+ var pr=R+((t*46)%70);ctx.beginPath();ctx.strokeStyle="rgba(52,245,197,"+(0.55*(1-(pr-R)/70))+")";
+ ctx.lineWidth=2.5;ctx.arc(cx,cy,pr,0,6.283);ctx.stroke();}
+function frame(now){if(!running)return;var t=now/1000;ctx.clearRect(0,0,W,H);
+ var cx=W/2,cy=H*.54,R=Math.min(W,H)*.27;
+ for(var i=0;i<stars.length;i++){var s=stars[i],tw=.35+.65*Math.abs(Math.sin(t*1.8+s.p));
+  ctx.beginPath();ctx.fillStyle="rgba(219,242,255,"+(.9*tw)+")";ctx.arc(s.x*W,s.y*H,s.r,0,6.283);ctx.fill();}
+ ORBITS.forEach(function(o,oi){
+  var rx=W*o.rx,ry=H*o.ry;
+  ctx.beginPath();ctx.strokeStyle="rgba("+o.c+",.75)";ctx.lineWidth=2;
+  ctx.shadowColor="rgba("+o.c+",.9)";ctx.shadowBlur=10;
+  ctx.ellipse(cx,cy,rx,ry,o.rot,0,6.283);ctx.stroke();ctx.shadowBlur=0;
+  for(var k=0;k<o.n;k++){var a=t*o.sp+k*(6.283/o.n)+oi*1.3;
+   var ex=Math.cos(a)*rx,ey=Math.sin(a)*ry;
+   var x=cx+ex*Math.cos(o.rot)-ey*Math.sin(o.rot),y=cy+ex*Math.sin(o.rot)+ey*Math.cos(o.rot);
+   /* شعاع إشارة للقمر */
+   ctx.beginPath();ctx.strokeStyle="rgba("+o.c+",.35)";ctx.lineWidth=1.4;
+   ctx.setLineDash([5,6]);ctx.lineDashOffset=-t*36;ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.stroke();ctx.setLineDash([]);
+   /* ذيل */
+   for(var tr=1;tr<=6;tr++){var a2=a-tr*.045*Math.sign(o.sp);
+    var ex2=Math.cos(a2)*rx,ey2=Math.sin(a2)*ry;
+    var tx=cx+ex2*Math.cos(o.rot)-ey2*Math.sin(o.rot),ty=cy+ex2*Math.sin(o.rot)+ey2*Math.cos(o.rot);
+    ctx.beginPath();ctx.fillStyle="rgba("+o.c+","+(0.5-tr*.07)+")";ctx.arc(tx,ty,4.5-tr*.55,0,6.283);ctx.fill();}
+   ctx.beginPath();ctx.fillStyle="rgba("+o.c+",.30)";ctx.arc(x,y,15+3*Math.sin(t*4+k),0,6.283);ctx.fill();
+   ctx.beginPath();ctx.fillStyle="#fff";ctx.shadowColor="rgba("+o.c+",1)";ctx.shadowBlur=20;
+   ctx.arc(x,y,5.5,0,6.283);ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle="rgba("+o.c+",1)";ctx.lineWidth=2.4;
+   ctx.beginPath();ctx.moveTo(x-11,y);ctx.lineTo(x-5,y);ctx.moveTo(x+5,y);ctx.lineTo(x+11,y);ctx.stroke();}
+  ctx.font="900 12px system-ui";ctx.fillStyle="rgba("+o.c+",1)";ctx.textAlign="center";
+  var lx=cx+Math.cos(o.rot)*rx*.98,ly=cy+Math.sin(o.rot)*rx*.98-8;
+  ctx.fillText(o.label,Math.max(34,Math.min(W-34,lx)),Math.max(16,Math.min(H-8,ly)));});
+ earth(cx,cy,R,t);
+ if(!reduced)raf=requestAnimationFrame(frame);}
+raf=requestAnimationFrame(frame);
+document.addEventListener("visibilitychange",function(){running=!document.hidden;
+ if(running&&!reduced)raf=requestAnimationFrame(frame);else cancelAnimationFrame(raf);});
+})();
+</script>
+
 </body>
 </html>

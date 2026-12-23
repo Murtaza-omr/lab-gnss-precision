@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 02 — GNSS Precision Research Lab | مختبر أبحاث دقة GNSS</title>
+<meta name="description" content="Interactive university GNSS precision lab: DOP geometry, SPP least squares, NMEA 0183, RTK accuracy models, error budget, multipath. Developer Mortada.">
+<style>
+:root{--bg:#060b18;--bg2:#0a1226;--card:rgba(16,28,54,.72);--card2:rgba(22,38,70,.55);--line:rgba(125,211,252,.18);--txt:#e8f2ff;--mut:#9db4d4;--em:#10d9a3;--ice:#38bdf8;--vio:#a78bfa;--red:#ef4444;--amber:#fbbf24;--rad:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 550px at 85% -10%,rgba(167,139,250,.22),transparent 60%),radial-gradient(900px 500px at 5% 0%,rgba(56,189,248,.18),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2) 60%,#050914);color:var(--txt);line-height:1.65;overflow-x:hidden}
+a{color:var(--ice)} .wrap{max-width:1240px;margin:auto;padding:16px}
+header.hero{position:relative;padding:34px 22px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(135deg,rgba(16,217,163,.12),rgba(56,189,248,.10) 45%,rgba(167,139,250,.16)),var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden}
+.hero h1{margin:.15em 0;font-size:clamp(1.5rem,4.5vw,2.6rem);line-height:1.25}
+.badge{display:inline-block;padding:3px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(56,189,248,.12);color:#bfe7ff;font-size:.85rem;font-weight:700}
+.mut{color:var(--mut)} .small{font-size:.88rem}
+.btn{background:linear-gradient(135deg,var(--em),#0ea5b7);color:#03251c;border:0;border-radius:12px;padding:9px 16px;font-weight:800;cursor:pointer;transition:transform .18s,box-shadow .18s;font-family:inherit;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover,.btn:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(16,217,163,.35)}
+.btn.alt{background:rgba(56,189,248,.14);color:#cdefff;border:1px solid var(--line)}
+.btn.vio{background:linear-gradient(135deg,#7c3aed,#4338ca);color:#fff}
+.btn.danger{background:rgba(239,68,68,.16);color:#fecaca;border:1px solid rgba(239,68,68,.4);padding:5px 10px;min-width:40px;min-height:40px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+@media(max-width:640px){.g2{grid-template-columns:1fr}section.panel{padding:12px}header.hero{padding:20px 14px}.wrap{padding:10px}td input[type=number]{width:56px!important;padding:6px 4px}th,td{padding:5px 4px}input[type=number]{width:96px}}
+section.panel{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);scroll-margin-top:64px}
+section.panel h2{margin:.1em 0 .4em;font-size:1.35rem;display:flex;gap:10px;align-items:center}
+.card{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);border-color:rgba(16,217,163,.5)}
+.kpi{font-size:1.55rem;font-weight:900;color:#fff;word-break:break-word}
+.kpi small{font-size:.8rem;color:var(--mut);font-weight:600}
+.lbl{color:var(--mut);font-size:.85rem;font-weight:700}
+input,select,textarea{background:rgba(4,10,24,.75);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit;max-width:100%;font-size:16px;min-height:40px}
+input[type=checkbox]{width:40px;height:40px;min-width:40px;min-height:40px;margin:0;padding:9px;vertical-align:middle;accent-color:#10d9a3;cursor:pointer}
+input[readonly]{opacity:.85;border-style:dashed}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.filebtn{position:relative;cursor:pointer}.filebtn:focus-within{outline:3px solid var(--ice);outline-offset:2px}
+.filebtn input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.secnav{position:sticky;top:8px;z-index:900;display:flex;gap:6px;overflow-x:auto;padding:8px;margin-top:14px;border:1px solid var(--line);border-radius:14px;background:rgba(8,15,32,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);scrollbar-width:thin}
+.secnav a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(56,189,248,.10);color:#cdefff;text-decoration:none;font-size:.88rem;font-weight:700}
+.secnav a:hover{background:rgba(16,217,163,.18)}
+.tag.user{background:rgba(56,189,248,.16);color:#bae6fd;border:1px solid rgba(56,189,248,.5)}
+.tag.warn{background:rgba(251,191,36,.16);color:#fde68a;border:1px solid rgba(251,191,36,.45)}
+input[type=number]{width:110px} textarea{width:100%;min-height:110px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--mut);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:7px 8px;border-bottom:1px solid rgba(125,211,252,.12);text-align:center}th{color:#bfe7ff}
+.tblwrap{overflow-x:auto}canvas{max-width:100%;height:auto;display:block;margin:auto}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.78rem;font-weight:800}
+.tag.syn{background:rgba(251,191,36,.16);color:#fde68a;border:1px solid rgba(251,191,36,.45)}
+.tag.ok{background:rgba(16,217,163,.15);color:#6ee7c8}.tag.bad{background:rgba(239,68,68,.16);color:#fca5a5}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle}
+.log{max-height:170px;overflow:auto;font-size:.88rem;padding-inline-start:18px;margin:6px 0}
+.eq{background:rgba(4,10,24,.6);border:1px dashed rgba(167,139,250,.4);border-radius:12px;padding:10px 14px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;overflow-x:auto;white-space:pre-wrap}
+.msg{min-height:1.4em;font-weight:700}.err{color:#fca5a5}.good{color:#6ee7c8}
+svg.ico{width:30px;height:30px;flex:none;transition:transform .25s}
+h2:hover svg.ico,.card:hover svg.ico{transform:rotate(-8deg) scale(1.15)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.floaty{animation:floaty 4s ease-in-out infinite}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}100%{box-shadow:0 0 0 18px rgba(239,68,68,0)}}
+footer{margin:26px 0 90px;padding:20px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card);text-align:center}
+.gauge{height:16px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.gauge>div{height:100%;border-radius:99px;transition:width .5s ease,background .5s}
+/* Sabouna */
+#sabBall{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:0;cursor:pointer;z-index:999;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 90%);box-shadow:0 12px 30px rgba(239,68,68,.45);animation:pulseRing 2.2s infinite}
+#sabBall .eye{position:absolute;top:24px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBall .eye.l{left:15px}#sabBall .eye.r{right:15px}
+#sabBall .pupil{position:absolute;left:4px;top:6px;width:7px;height:7px;background:#111827;border-radius:50%}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:16px;width:min(380px,calc(100vw - 32px));height:min(560px,78vh);height:min(560px,calc(100dvh - 118px));display:none;flex-direction:column;z-index:1000;border:1px solid var(--line);border-radius:20px;background:rgba(10,18,38,.97);box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden}
+#sabPanel.open{display:flex}
+#sabHead{padding:12px 16px;background:linear-gradient(135deg,rgba(239,68,68,.35),rgba(167,139,250,.25));display:flex;justify-content:space-between;align-items:center;font-weight:900}
+#sabMsgs{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:9px;flex:1 1 auto;min-height:0}
+.bub{padding:9px 12px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.bub.me{align-self:flex-end;background:rgba(56,189,248,.2)} .bub.bot{align-self:flex-start;background:rgba(255,255,255,.07)}
+#sabSugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#sabSugg button{background:rgba(16,217,163,.13);color:#a7f3d0;border:1px solid rgba(16,217,163,.4);border-radius:99px;padding:6px 12px;min-height:40px;cursor:pointer;font-family:inherit;font-size:.85rem}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}#sabInput{flex:1;min-width:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="row" style="justify-content:space-between">
+    <span class="badge">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 02</span>
+    <button class="btn alt" id="langBtn" type="button">English</button>
+  </div>
+  <h1><span data-ar="مختبر أبحاث دقة GNSS" data-en="GNSS Precision Research Lab">مختبر أبحاث دقة GNSS</span></h1>
+  <p class="mut" data-ar="مختبر جامعي تفاعلي: هندسة الأقمار وDOP، حل SPP بالمربعات الصغرى، تحليل NMEA 0183، نماذج دقة RTK/PPK، ميزانية الأخطاء، والمسار المتعدد — كل رقم محسوب فعلياً من بياناتك." data-en="Interactive university lab: satellite geometry & DOP, SPP least-squares solving, NMEA 0183 parsing, RTK/PPK accuracy models, error budget and multipath — every number really computed from your data.">مختبر جامعي تفاعلي: هندسة الأقمار وDOP، حل SPP بالمربعات الصغرى، تحليل NMEA 0183، نماذج دقة RTK/PPK، ميزانية الأخطاء، والمسار المتعدد — كل رقم محسوب فعلياً من بياناتك.</p>
+  <p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</strong>
+  · <span class="tag syn provTag" id="provHero">بيانات البداية: عيّنة اصطناعية / Synthetic sample</span></p>
+  <div class="row">
+    <a class="btn alt" href="https://murtaza-omr.github.io/murtaza-engineering-labs/" target="_blank" rel="noopener" data-ar="المنصة الموحدة للمختبرات" data-en="Unified Labs Platform">المنصة الموحدة للمختبرات</a>
+    <a class="btn alt" href="https://murtaza-omr.github.io/" target="_blank" rel="noopener" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a>
+    <a class="btn alt" href="https://github.com/Murtaza-omr/lab-gnss-precision" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<nav class="secnav" id="secNav" aria-label="أقسام المختبر">
+  <a href="#dashboard" data-ar="اللوحة" data-en="Dashboard">اللوحة</a>
+  <a href="#sats" data-ar="الأقمار" data-en="Satellites">الأقمار</a>
+  <a href="#sky" data-ar="السماء" data-en="Skyplot">السماء</a>
+  <a href="#dop">DOP</a>
+  <a href="#modes" data-ar="الأوضاع" data-en="Modes">الأوضاع</a>
+  <a href="#spp">SPP</a>
+  <a href="#nmea">NMEA</a>
+  <a href="#coords" data-ar="الإحداثيات" data-en="Coordinates">الإحداثيات</a>
+  <a href="#errbudget" data-ar="الأخطاء" data-en="Error budget">الأخطاء</a>
+  <a href="#multipath" data-ar="المسار المتعدد" data-en="Multipath">المسار المتعدد</a>
+  <a href="#session" data-ar="الجلسة" data-en="Session">الجلسة</a>
+  <a href="#refs" data-ar="المراجع" data-en="References">المراجع</a>
+</nav>
+<main>
+
+<section class="panel" id="dashboard">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="7" fill="#10d9a3"/><ellipse cx="24" cy="24" rx="20" ry="8" stroke="#38bdf8" stroke-width="2.5" transform="rotate(-25 24 24)"/><circle cx="40" cy="14" r="3.5" fill="#a78bfa"/></svg>
+  <span data-ar="لوحة التحكم الحية" data-en="Live Dashboard">لوحة التحكم الحية</span>
+  <span class="tag syn provTag">عيّنة اصطناعية / Synthetic sample</span></h2>
+  <p class="mut small" data-ar="تُحسب المؤشرات لحظياً من جدول الأقمار وزاوية الحجب وميزانية الأخطاء ووضع التموضع. غيّر أي مدخل وستتحدث اللوحة والرسوم فوراً." data-en="Indicators are computed live from the satellite table, elevation mask, error budget and positioning mode. Change any input and the dashboard and charts update instantly.">تُحسب المؤشرات لحظياً من جدول الأقمار وزاوية الحجب وميزانية الأخطاء ووضع التموضع. غيّر أي مدخل وستتحدث اللوحة والرسوم فوراً.</p>
+  <div class="grid g4" id="kpis"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="lbl" data-ar="مؤشرات DOP (من معكوس مصفوفة الهندسة فعلياً)" data-en="DOP values (from the real geometry-matrix inverse)">مؤشرات DOP (من معكوس مصفوفة الهندسة فعلياً)</div>
+      <canvas role="img" id="dopChart" width="520" height="240" aria-label="DOP chart"></canvas>
+      <div class="small mut" id="qualFormula"></div></div>
+    <div class="card"><div class="lbl" data-ar="سجل الأحداث الحقيقي" data-en="Real event log">سجل الأحداث الحقيقي</div>
+      <ul class="log" id="logList"></ul></div>
+  </div>
+</section>
+
+<section class="panel" id="sats">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><rect x="19" y="19" width="10" height="10" rx="2" fill="#38bdf8"/><rect x="2" y="20" width="13" height="8" fill="#10d9a3"/><rect x="33" y="20" width="13" height="8" fill="#10d9a3"/><path d="M24 29v9M17 42h14" stroke="#a78bfa" stroke-width="3"/></svg>
+  <span data-ar="١) مدير كوكبات الأقمار" data-en="1) Satellite Constellation Manager">١) مدير كوكبات الأقمار</span>
+  <span class="tag syn provTag">عيّنة اصطناعية / Synthetic sample</span></h2>
+  <p class="mut small" data-ar="عدّل أي خلية مباشرة، فعّل/عطّل قمراً، أو حرّك زاوية الحجب. الأقمار المستخدمة فوق الحجب فقط تدخل حساب DOP." data-en="Edit any cell directly, toggle a satellite, or move the elevation mask. Only used satellites above the mask enter the DOP computation.">عدّل أي خلية مباشرة، فعّل/عطّل قمراً، أو حرّك زاوية الحجب. الأقمار المستخدمة فوق الحجب فقط تدخل حساب DOP.</p>
+  <div class="row">
+    <label class="f"><span data-ar="زاوية الحجب (°)" data-en="Elevation mask (°)">زاوية الحجب (°)</span>
+      <span class="row"><input type="range" id="maskRange" min="0" max="45" step="1" value="10"><strong id="maskVal">10°</strong></span></label>
+    <span id="constCounts" class="small"></span>
+  </div>
+  <div class="tblwrap"><table><thead><tr>
+    <th data-ar="الكوكبة" data-en="Constellation">الكوكبة</th><th>PRN</th>
+    <th data-ar="السمت Az (°)" data-en="Azimuth (°)">السمت Az (°)</th>
+    <th data-ar="الارتفاع El (°)" data-en="Elevation (°)">الارتفاع El (°)</th>
+    <th>SNR (dB-Hz)</th><th data-ar="مستخدم" data-en="Used">مستخدم</th><th></th>
+  </tr></thead><tbody id="satBody"></tbody></table></div>
+  <h3 data-ar="إضافة قمر" data-en="Add satellite">إضافة قمر</h3>
+  <div class="row">
+    <label class="f"><span data-ar="الكوكبة" data-en="Constellation">الكوكبة</span>
+      <select id="newConst"><option>GPS</option><option>GLONASS</option><option>Galileo</option><option>BeiDou</option></select></label>
+    <label class="f">PRN<input type="number" id="newPRN" value="33" min="1" max="999"></label>
+    <label class="f">Az°<input type="number" id="newAz" value="120" min="0" max="360" step="0.1"></label>
+    <label class="f">El°<input type="number" id="newEl" value="45" min="0" max="90" step="0.1"></label>
+    <label class="f">SNR<input type="number" id="newSNR" value="42" min="0" max="70" step="0.1"></label>
+    <button class="btn" id="addSatBtn" type="button" data-ar="أضف" data-en="Add">أضف</button>
+    <button class="btn alt" id="resetSats" type="button" data-ar="استعد العيّنة الاصطناعية" data-en="Restore synthetic sample">استعد العيّنة الاصطناعية</button>
+  </div>
+  <h3 data-ar="استيراد / تصدير CSV" data-en="CSV import / export">استيراد / تصدير CSV</h3>
+  <p class="mut small">constellation,prn,az,el,snr[,used] — <span data-ar="يدعم الحقول المقتبسة، حد 500 صف، وتقرير أخطاء لكل صف. تنبيه: الاستيراد يستبدل جدول الأقمار الحالي بالكامل." data-en="Quoted fields supported, 500-row limit, per-row error reporting. Warning: importing replaces the current satellite table entirely.">يدعم الحقول المقتبسة، حد 500 صف، وتقرير أخطاء لكل صف. تنبيه: الاستيراد يستبدل جدول الأقمار الحالي بالكامل.</span></p>
+  <textarea id="csvText" aria-label="Satellite CSV input" placeholder="GPS,12,140.5,52.3,44"></textarea>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="importCsvBtn" type="button" data-ar="استورد من النص" data-en="Import from text">استورد من النص</button>
+    <label class="btn alt filebtn"><span data-ar="استورد ملف CSV" data-en="Import CSV file">استورد ملف CSV</span>
+      <input type="file" id="csvFile" accept=".csv,text/csv" aria-label="Import CSV file"></label>
+    <button class="btn alt" id="exportSatCsv" type="button" data-ar="صدّر الأقمار CSV" data-en="Export satellites CSV">صدّر الأقمار CSV</button>
+    <button class="btn alt" id="exportSatJson" type="button" data-ar="صدّر الأقمار JSON" data-en="Export satellites JSON">صدّر الأقمار JSON</button>
+  </div>
+  <p class="msg" id="satMsg" role="status"></p>
+</section>
+
+<section class="panel" id="sky">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="#38bdf8" stroke-width="2.5"/><circle cx="24" cy="24" r="12" stroke="#10d9a3" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#a78bfa"/><circle cx="33" cy="13" r="3" fill="#fbbf24"/></svg>
+  <span data-ar="٢) مخطط السماء Skyplot" data-en="2) Skyplot">٢) مخطط السماء Skyplot</span></h2>
+  <p class="mut small" data-ar="المركز = السمت (90°)، الحافة = الأفق (0°). الحجم حسب SNR، الباهت = غير مستخدم/تحت الحجب. انقر قمراً لتعريفه." data-en="Centre = zenith (90°), edge = horizon (0°). Size by SNR, faded = unused/below mask. Click a satellite to identify it.">المركز = السمت (90°)، الحافة = الأفق (0°). الحجم حسب SNR، الباهت = غير مستخدم/تحت الحجب. انقر قمراً لتعريفه.</p>
+  <canvas role="img" id="skyCanvas" width="520" height="520" aria-label="Skyplot"></canvas>
+  <p class="msg" id="skyInfo"></p>
+  <div class="row small" id="skyLegend"></div>
+</section>
+
+<section class="panel" id="dop">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><path d="M8 40V22M20 40V12M32 40V26M44 40V16" stroke="#10d9a3" stroke-width="5" stroke-linecap="round"/></svg>
+  <span data-ar="٣) DOP وعدم اليقين" data-en="3) DOP &amp; Uncertainty">٣) DOP وعدم اليقين</span></h2>
+  <div class="eq">H rows = [−cosEl·sinAz, −cosEl·cosAz, −sinEl, 1]   (ENU + clock)
+Q = (HᵀH)⁻¹
+HDOP=√(Qxx+Qyy)  VDOP=√Qzz  PDOP=√(Qxx+Qyy+Qzz)  TDOP=√Qtt  GDOP=√tr(Q)
+σH = HDOP·UERE (DRMS-like, 1σ)   σV = VDOP·UERE (1σ)
+95% ≈ 1.73·σH (horizontal, equal-axis Rayleigh: √(2·ln20)/√2) , 1.96·σV (vertical)</div>
+  <div class="row" style="margin-top:10px">
+    <label class="f"><span data-ar="UERE (م) — للقراءة فقط، يُحسب من ميزانية الأخطاء (§٨)" data-en="UERE (m) — read-only, computed by the error budget (§8)">UERE (م) — للقراءة فقط، يُحسب من ميزانية الأخطاء (§٨)</span>
+    <input type="number" id="uereInput" value="2.5" step="0.001" readonly aria-readonly="true"></label>
+    <span class="mut small" data-ar="غيّر مدخلات ميزانية الأخطاء في §٨ لتغيير UERE؛ القيمة المعروضة هنا هي نفسها المستخدمة في كل الحسابات بلا قصّ خفي." data-en="Change the §8 error-budget inputs to change UERE; the value shown here is exactly the one used in every calculation, with no hidden clamping.">غيّر مدخلات ميزانية الأخطاء في §٨ لتغيير UERE؛ القيمة المعروضة هنا هي نفسها المستخدمة في كل الحسابات بلا قصّ خفي.</span>
+  </div>
+  <div id="dopVals" style="margin-top:10px"></div>
+</section>
+
+<section class="panel" id="modes">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="5" fill="#ef4444"/><circle cx="24" cy="24" r="13" stroke="#38bdf8" stroke-width="2.5"/><circle cx="24" cy="24" r="21" stroke="#10d9a3" stroke-width="2.5" stroke-dasharray="5 5"/></svg>
+  <span data-ar="٤) أوضاع التموضع والدقة" data-en="4) Positioning Modes &amp; Accuracy">٤) أوضاع التموضع والدقة</span></h2>
+  <p class="mut small" data-ar="تقدير تعليمي من مواصفات نموذجية (مم + ppm من طول خط الأساس) مركّب تربيعياً مع حد DOP×ضجيج الوضع وتدهور عمر التصحيح — وليس قياساً من مستقبِل حقيقي." data-en="Educational estimate from typical specs (mm + ppm of baseline) combined in quadrature with a DOP×mode-noise term and correction-age degradation — not a real receiver measurement.">تقدير تعليمي من مواصفات نموذجية (مم + ppm من طول خط الأساس) مركّب تربيعياً مع حد DOP×ضجيج الوضع وتدهور عمر التصحيح — وليس قياساً من مستقبِل حقيقي.</p>
+  <div class="row">
+    <label class="f"><span data-ar="الوضع" data-en="Mode">الوضع</span>
+      <select id="modeSel"><option value="SPP">SPP</option><option value="DGPS">DGPS</option><option value="RTKF" data-ar="RTK عائم (Float)" data-en="RTK Float">RTK عائم (Float)</option><option value="RTK" selected data-ar="RTK ثابت (Fixed)" data-en="RTK Fixed">RTK ثابت (Fixed)</option><option value="PPK">PPK</option></select></label>
+    <label class="f"><span data-ar="طول خط الأساس قاعدة–متنقل (كم)" data-en="Base–rover baseline (km)">طول خط الأساس قاعدة–متنقل (كم)</span>
+      <input type="number" id="baselineInput" value="5" min="0" max="200" step="0.1"></label>
+    <label class="f"><span data-ar="عمر التصحيح (ثانية)" data-en="Correction age (s)">عمر التصحيح (ثانية)</span>
+      <input type="number" id="ageInput" value="2" min="0" max="3600" step="0.5"></label>
+  </div>
+  <p class="msg" id="modeWarn" role="status"></p>
+  <div id="modeInfo" style="margin-top:10px"></div>
+  <canvas role="img" id="accChart" width="760" height="320" aria-label="Accuracy vs baseline"></canvas>
+  <p class="mut small" id="accCaption" data-ar="الدقة الأفقية التقديرية مقابل طول خط الأساس لكل الأوضاع — المحور العمودي لوغاريتمي، والأفقي 0–50 كم. الخط العمودي = خط الأساس الحالي." data-en="Estimated horizontal accuracy vs baseline length for all modes — the vertical axis is logarithmic, horizontal 0–50 km. The vertical line marks the current baseline.">الدقة الأفقية التقديرية مقابل طول خط الأساس لكل الأوضاع — المحور العمودي لوغاريتمي، والأفقي 0–50 كم. الخط العمودي = خط الأساس الحالي.</p>
+  <p class="mut small" data-ar="توثيق النموذج: الدقة المعروضة تقدير 1σ؛ العمودية = الأفقية × عامل عمودي حسب الوضع (SPP/DGPS ‏1.7، RTK عائم 1.6، RTK ثابت/PPK ‏1.8)؛ حد تدهور عمر التصحيح مقصوص عند 1.5 م كحد أقصى. فوق ~30 كم خط أساس أو عمر تصحيح فوق 60 ثانية يصبح RTK الثابت غير واقعي عادةً (تعليمي)." data-en="Model documentation: shown accuracy is a 1σ estimate; vertical = horizontal × a per-mode vertical factor (SPP/DGPS 1.7, RTK Float 1.6, RTK Fixed/PPK 1.8); the correction-age term is capped at 1.5 m. Beyond ~30 km baseline or 60 s correction age, RTK Fixed is usually unrealistic (educational).">توثيق النموذج: الدقة المعروضة تقدير 1σ؛ العمودية = الأفقية × عامل عمودي حسب الوضع (SPP/DGPS ‏1.7، RTK عائم 1.6، RTK ثابت/PPK ‏1.8)؛ حد تدهور عمر التصحيح مقصوص عند 1.5 م كحد أقصى. فوق ~30 كم خط أساس أو عمر تصحيح فوق 60 ثانية يصبح RTK الثابت غير واقعي عادةً (تعليمي).</p>
+</section>
+
+<section class="panel" id="spp">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><path d="M6 38 L18 20 L28 28 L42 10" stroke="#a78bfa" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="42" cy="10" r="4" fill="#10d9a3"/></svg>
+  <span data-ar="٥) حلّال SPP بالمربعات الصغرى (تعليمي)" data-en="5) SPP Least-Squares Solver (educational)">٥) حلّال SPP بالمربعات الصغرى (تعليمي)</span>
+  <span class="tag syn" data-ar="عيّنة اصطناعية / Synthetic sample" data-en="Synthetic sample / عيّنة اصطناعية">عيّنة اصطناعية / Synthetic sample</span></h2>
+  <p class="mut small" data-ar="تبسيط موثّق: توضع الأقمار على مدى ~20,200 كم باتجاهات السمت/الارتفاع الحالية، وتُولّد أشباه مسافات بضجيج غاوسي وبذرة قابلة للتكرار، ثم يحل Gauss-Newton عن (x,y,z,انحراف الساعة) من تخمين أولي مزاح." data-en="Documented simplification: satellites are placed at ~20,200 km range along the current az/el directions, pseudoranges are generated with seeded Gaussian noise, then Gauss–Newton solves (x, y, z, clock bias) from an offset initial guess.">تبسيط موثّق: توضع الأقمار على مدى ~20,200 كم باتجاهات السمت/الارتفاع الحالية، وتُولّد أشباه مسافات بضجيج غاوسي وبذرة قابلة للتكرار، ثم يحل Gauss-Newton عن (x,y,z,انحراف الساعة) من تخمين أولي مزاح.</p>
+  <div class="row">
+    <label class="f"><span data-ar="خط عرض المستقبِل الحقيقي (°)" data-en="True receiver latitude (°)">خط عرض المستقبِل الحقيقي (°)</span><input type="number" id="sppLat" value="33.3152" step="0.0001"></label>
+    <label class="f"><span data-ar="خط الطول (°)" data-en="Longitude (°)">خط الطول (°)</span><input type="number" id="sppLon" value="44.3661" step="0.0001"></label>
+    <label class="f"><span data-ar="الارتفاع (م)" data-en="Height (m)">الارتفاع (م)</span><input type="number" id="sppH" value="34" step="1"></label>
+    <label class="f"><span data-ar="σ ضجيج شبه المسافة (م)" data-en="Pseudorange noise σ (m)">σ ضجيج شبه المسافة (م)</span><input type="number" id="sppNoise" value="1.5" min="0" max="30" step="0.1"></label>
+    <label class="f"><span data-ar="انحراف ساعة المستقبِل (مكافئ م)" data-en="Receiver clock bias (m equiv.)">انحراف ساعة المستقبِل (مكافئ م)</span><input type="number" id="sppClock" value="1200" step="10"></label>
+    <label class="f"><span data-ar="البذرة" data-en="Seed">البذرة</span><input type="number" id="sppSeed" value="42" step="1"></label>
+    <button class="btn vio" id="runSpp" type="button" data-ar="شغّل الحلّال" data-en="Run solver">شغّل الحلّال</button>
+  </div>
+  <div id="sppOut" style="margin-top:12px"></div>
+</section>
+
+<section class="panel" id="nmea">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><rect x="6" y="10" width="36" height="28" rx="5" stroke="#38bdf8" stroke-width="2.5"/><path d="M12 20h24M12 27h16M12 34h20" stroke="#10d9a3" stroke-width="3" stroke-linecap="round"/></svg>
+  <span data-ar="٦) محلّل NMEA 0183" data-en="6) NMEA 0183 Parser">٦) محلّل NMEA 0183</span></h2>
+  <p class="mut small" data-ar="الصق جمل GGA/GSA/GSV/RMC/VTG. يُتحقق من مجموع XOR لكل جملة فعلياً وتُفكّ الحقول." data-en="Paste GGA/GSA/GSV/RMC/VTG sentences. The XOR checksum of each sentence is really verified and fields are decoded.">الصق جمل GGA/GSA/GSV/RMC/VTG. يُتحقق من مجموع XOR لكل جملة فعلياً وتُفكّ الحقول.</p>
+  <textarea id="nmeaText" aria-label="NMEA sentences input" placeholder="$GPGGA,...*hh"></textarea>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="parseNmea" type="button" data-ar="حلّل" data-en="Parse">حلّل</button>
+    <button class="btn alt" id="sampleNmea" type="button" data-ar="عيّنة اصطناعية / Synthetic sample" data-en="Synthetic sample / عيّنة اصطناعية">عيّنة اصطناعية / Synthetic sample</button>
+    <button class="btn alt" id="exportNmea" type="button" data-ar="صدّر النتيجة JSON" data-en="Export parsed JSON">صدّر النتيجة JSON</button>
+  </div>
+  <div id="nmeaOut" style="margin-top:12px"></div>
+</section>
+
+<section class="panel" id="coords">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="18" stroke="#38bdf8" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="8" ry="18" stroke="#10d9a3" stroke-width="2"/><path d="M6 24h36" stroke="#a78bfa" stroke-width="2"/></svg>
+  <span data-ar="٧) تحويلات الإحداثيات WGS84" data-en="7) WGS84 Coordinate Conversions">٧) تحويلات الإحداثيات WGS84</span></h2>
+  <div class="row">
+    <label class="f"><span data-ar="خط العرض (°)" data-en="Latitude (°)">خط العرض (°)</span><input type="number" id="cLat" value="33.3152" step="0.000001"></label>
+    <label class="f"><span data-ar="خط الطول (°)" data-en="Longitude (°)">خط الطول (°)</span><input type="number" id="cLon" value="44.3661" step="0.000001"></label>
+    <label class="f"><span data-ar="الارتفاع الإهليجي h (م)" data-en="Ellipsoidal height h (m)">الارتفاع الإهليجي h (م)</span><input type="number" id="cH" value="34" step="0.1"></label>
+    <label class="f"><span data-ar="تحليل DMS (مثال 33°18'54.7&quot;N)" data-en="Parse DMS (e.g. 33°18'54.7&quot;N)">تحليل DMS (مثال 33°18'54.7"N)</span>
+      <span class="row"><input type="text" id="dmsInput" value="33°18'54.7&quot;N" style="width:150px">
+      <button class="btn alt" id="dmsBtn" type="button" data-ar="حلّل" data-en="Parse">حلّل</button></span></label>
+  </div>
+  <h3 data-ar="نقطة القاعدة والمتنقل (ENU + مسافة واتجاه)" data-en="Base &amp; rover points (ENU + distance &amp; bearing)">نقطة القاعدة والمتنقل (ENU + مسافة واتجاه)</h3>
+  <div class="row">
+    <label class="f"><span data-ar="عرض القاعدة" data-en="Base lat">عرض القاعدة</span><input type="number" id="baseLat" value="33.3152" step="0.000001"></label>
+    <label class="f"><span data-ar="طول القاعدة" data-en="Base lon">طول القاعدة</span><input type="number" id="baseLon" value="44.3661" step="0.000001"></label>
+    <label class="f"><span data-ar="ارتفاع القاعدة" data-en="Base h">ارتفاع القاعدة</span><input type="number" id="baseH" value="34" step="0.1"></label>
+    <label class="f"><span data-ar="عرض المتنقل" data-en="Rover lat">عرض المتنقل</span><input type="number" id="roverLat" value="33.3200" step="0.000001"></label>
+    <label class="f"><span data-ar="طول المتنقل" data-en="Rover lon">طول المتنقل</span><input type="number" id="roverLon" value="44.3750" step="0.000001"></label>
+    <label class="f"><span data-ar="ارتفاع المتنقل" data-en="Rover h">ارتفاع المتنقل</span><input type="number" id="roverH" value="40" step="0.1"></label>
+  </div>
+  <p class="msg" id="dmsMsg" role="status"></p>
+  <p class="msg" id="coordWarn" role="status"></p>
+  <div id="coordOut" style="margin-top:12px"></div>
+</section>
+
+<section class="panel" id="errbudget">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><path d="M8 42h32M12 42V28h7v14M22 42V18h7v24M32 42V24h7v18" stroke="#10d9a3" stroke-width="3" fill="none"/></svg>
+  <span data-ar="٨) ميزانية الأخطاء" data-en="8) Error Budget">٨) ميزانية الأخطاء</span></h2>
+  <p class="mut small" data-ar="الأيونوسفير من TEC ودالة إسقاط، التروبوسفير بنموذج Saastamoinen، مسار متعدد حسب الارتفاع، ضجيج مستقبِل، وساعة/مدار القمر. المجموع RSS للبواقي بعد النماذج يغذّي UERE في اللوحة." data-en="Ionosphere from TEC with a mapping function, troposphere via Saastamoinen, elevation-dependent multipath, receiver noise, satellite clock/orbit. The RSS of post-model residuals feeds the dashboard UERE.">الأيونوسفير من TEC ودالة إسقاط، التروبوسفير بنموذج Saastamoinen، مسار متعدد حسب الارتفاع، ضجيج مستقبِل، وساعة/مدار القمر. المجموع RSS للبواقي بعد النماذج يغذّي UERE في اللوحة.</p>
+  <div class="row">
+    <label class="f">TEC (TECU)<input type="number" id="tecInput" value="20" min="0" max="300" step="1"></label>
+    <label class="f"><span data-ar="ارتفاع تمثيلي (°)" data-en="Representative elevation (°)">ارتفاع تمثيلي (°)</span><input type="number" id="errElInput" value="35" min="3" max="90" step="1"></label>
+    <label class="f"><span data-ar="الضغط (hPa)" data-en="Pressure (hPa)">الضغط (hPa)</span><input type="number" id="pressInput" value="1013" min="500" max="1100" step="1"></label>
+    <label class="f"><span data-ar="الحرارة (°C)" data-en="Temperature (°C)">الحرارة (°C)</span><input type="number" id="tempInput" value="25" min="-40" max="60" step="0.5"></label>
+    <label class="f"><span data-ar="الرطوبة النسبية %" data-en="Relative humidity %">الرطوبة النسبية %</span><input type="number" id="rhInput" value="40" min="0" max="100" step="1"></label>
+    <label class="f"><span data-ar="ضجيج المستقبِل (م)" data-en="Receiver noise (m)">ضجيج المستقبِل (م)</span><input type="number" id="rxNoiseInput" value="0.3" min="0" max="5" step="0.05"></label>
+    <label class="f"><span data-ar="ساعة/مدار القمر (م)" data-en="Sat clock/orbit (m)">ساعة/مدار القمر (م)</span><input type="number" id="orbitInput" value="0.8" min="0" max="10" step="0.05"></label>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div id="errOut"></div>
+    <canvas role="img" id="errChart" width="560" height="300" aria-label="Error budget chart"></canvas>
+  </div>
+</section>
+
+<section class="panel" id="multipath">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><path d="M6 10 L24 34 L42 10" stroke="#fbbf24" stroke-width="3" fill="none"/><path d="M4 40h40" stroke="#38bdf8" stroke-width="3"/></svg>
+  <span data-ar="٩) مختبر المسار المتعدد" data-en="9) Multipath Lab">٩) مختبر المسار المتعدد</span></h2>
+  <p class="mut small" data-ar="نموذج انعكاس أرضي مبسّط موسوم: طول المسار الزائد Δ = 2h·sin(el) حيث h ارتفاع الهوائي فوق سطح الانعكاس. لاحظ أن Δ يكبر مع ارتفاع القمر، لكن خطر الانعكاس نفسه يقلّ عادةً عند الارتفاعات العالية لأن الإشارة المنعكسة تضعف وتُرفض أسهل. يُحوَّل Δ إلى دورات طور عند L1/L2/L5 بتردداتها الحقيقية." data-en="Labeled simplified ground-reflection model: excess path Δ = 2h·sin(el), where h is the antenna height above the reflecting plane. Note Δ grows with satellite elevation, while reflection risk itself usually falls at high elevations because the reflected signal is weaker and easier to reject. Δ is converted to carrier cycles at the real L1/L2/L5 frequencies.">نموذج انعكاس أرضي مبسّط موسوم: طول المسار الزائد Δ = 2h·sin(el) حيث h ارتفاع الهوائي فوق سطح الانعكاس. لاحظ أن Δ يكبر مع ارتفاع القمر، لكن خطر الانعكاس نفسه يقلّ عادةً عند الارتفاعات العالية لأن الإشارة المنعكسة تضعف وتُرفض أسهل. يُحوَّل Δ إلى دورات طور عند L1/L2/L5 بتردداتها الحقيقية.</p>
+  <div class="row">
+    <label class="f"><span data-ar="ارتفاع الهوائي فوق سطح الانعكاس h (م)" data-en="Antenna height above the reflecting plane h (m)">ارتفاع الهوائي فوق سطح الانعكاس h (م)</span><input type="number" id="mpH" value="1.5" min="0" max="100" step="0.1"></label>
+    <label class="f"><span data-ar="ارتفاع القمر el (°)" data-en="Satellite elevation el (°)">ارتفاع القمر el (°)</span><input type="number" id="mpEl" value="20" min="0" max="90" step="1"></label>
+  </div>
+  <div id="mpOut" style="margin-top:12px"></div>
+  <canvas role="img" id="mpChart" width="760" height="280" aria-label="Multipath vs elevation"></canvas>
+</section>
+
+<section class="panel" id="session">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><path d="M24 6v22M14 20l10 10 10-10M8 42h32" stroke="#10d9a3" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+  <span data-ar="١٠) الجلسة والتقارير" data-en="10) Session &amp; Reports">١٠) الجلسة والتقارير</span></h2>
+  <div class="row">
+    <button class="btn" id="exportSession" type="button" data-ar="صدّر الجلسة كاملة JSON" data-en="Export full session JSON">صدّر الجلسة كاملة JSON</button>
+    <button class="btn alt" id="exportReport" type="button" data-ar="نزّل تقرير ملخص" data-en="Download summary report">نزّل تقرير ملخص</button>
+    <button class="btn alt" id="copySummary" type="button" data-ar="انسخ الملخص" data-en="Copy summary">انسخ الملخص</button>
+  </div>
+  <p class="msg" id="sessionMsg" role="status"></p>
+  <div class="lbl" data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</div>
+  <ul class="log" id="logList2"></ul>
+</section>
+
+<section class="panel" id="refs">
+  <h2><svg aria-hidden="true" focusable="false" class="ico floaty" viewBox="0 0 48 48" fill="none"><path d="M10 6h24a4 4 0 014 4v32H14a4 4 0 01-4-4z" stroke="#a78bfa" stroke-width="3" fill="none"/><path d="M16 16h16M16 24h16M16 32h10" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>
+  <span data-ar="١١) المعادلات والمراجع وحدود النموذج" data-en="11) Equations, References &amp; Model Limits">١١) المعادلات والمراجع وحدود النموذج</span></h2>
+  <div class="eq">WGS84: a=6378137.0 m, f=1/298.257223563, e²=f(2−f), N=a/√(1−e²sin²φ)
+ECEF: X=(N+h)cosφcosλ, Y=(N+h)cosφsinλ, Z=(N(1−e²)+h)sinφ  (inverse: iterative)
+Pseudorange: P = ρ + c·(dt_rx − dt_sat) + I + T + M + ε
+Ionosphere (L1): I = 40.3·TEC / f²   [TEC in el/m², f=1575.42 MHz]
+Saastamoinen: T = 0.002277·sec(z)·[P + (1255/Tk + 0.05)·e − tan²z]
+Multipath excess: Δ = 2h·sin(el);  λL1=19.03cm λL2=24.42cm λL5=25.48cm
+UTM: transverse-Mercator series (Snyder), k0=0.9996 — accuracy ~mm within zone
+RTK fixed spec (typical): 8 mm + 1 ppm × baseline (horizontal)</div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><strong data-ar="حدود النموذج (بصراحة)" data-en="Model limits (honestly)">حدود النموذج (بصراحة)</strong>
+      <ul class="small">
+        <li data-ar="بيانات البداية عيّنة اصطناعية موسومة، ليست قياسات مستقبِل." data-en="Starting data is a labeled synthetic sample, not receiver measurements.">بيانات البداية عيّنة اصطناعية موسومة، ليست قياسات مستقبِل.</li>
+        <li data-ar="دقة الأوضاع تقدير تعليمي من مواصفات نموذجية، لا ضمان ميداني." data-en="Mode accuracy is an educational estimate from typical specs, not a field guarantee.">دقة الأوضاع تقدير تعليمي من مواصفات نموذجية، لا ضمان ميداني.</li>
+        <li data-ar="حلّال SPP يضع الأقمار على مدى ثابت ~20,200 كم ويهمل دوران الأرض والمدارات الحقيقية." data-en="The SPP solver places satellites at a fixed ~20,200 km range and ignores Earth rotation and real orbits.">حلّال SPP يضع الأقمار على مدى ثابت ~20,200 كم ويهمل دوران الأرض والمدارات الحقيقية.</li>
+        <li data-ar="المسار المتعدد نموذج انعكاس واحد مبسّط؛ الواقع متعدد العواكس." data-en="Multipath is a simplified single-reflector model; reality is multi-reflector.">المسار المتعدد نموذج انعكاس واحد مبسّط؛ الواقع متعدد العواكس.</li>
+        <li data-ar="بواقي الأيونوسفير/التروبوسفير بعد النماذج نسب تعليمية (50% / 10%)." data-en="Post-model iono/tropo residuals use educational fractions (50% / 10%).">بواقي الأيونوسفير/التروبوسفير بعد النماذج نسب تعليمية (50% / 10%).</li>
+        <li data-ar="دقة الأوضاع تقدير 1σ؛ العمودية = الأفقية × عامل (1.6–1.8 حسب الوضع)، وحد عمر التصحيح مقصوص عند 1.5 م. بلا حل DOP (<4 أقمار) لا تُعرض أي دقة تقديرية." data-en="Mode accuracy is a 1σ estimate; vertical = horizontal × a factor (1.6–1.8 by mode), and the correction-age term is capped at 1.5 m. With no DOP solution (<4 satellites) no estimated accuracy is shown at all.">دقة الأوضاع تقدير 1σ؛ العمودية = الأفقية × عامل (1.6–1.8 حسب الوضع)، وحد عمر التصحيح مقصوص عند 1.5 م. بلا حل DOP (<4 أقمار) لا تُعرض أي دقة تقديرية.</li>
+        <li data-ar="UTM صالح رسمياً بين خطي عرض ‎-80° و84°، ولا يطبّق استثناءات مناطق النرويج وسفالبارد (النرويج 32V الموسعة وسفالبارد 31X/33X/35X/37X) — تُستخدم المناطق القياسية 6° دائماً." data-en="UTM is officially valid between latitudes -80° and 84°, and the Norway/Svalbard zone exceptions (extended 32V; Svalbard 31X/33X/35X/37X) are not applied — standard 6° zones are always used.">UTM صالح رسمياً بين خطي عرض ‎-80° و84°، ولا يطبّق استثناءات مناطق النرويج وسفالبارد (النرويج 32V الموسعة وسفالبارد 31X/33X/35X/37X) — تُستخدم المناطق القياسية 6° دائماً.</li>
+        <li data-ar="σH = HDOP·UERE قيمة شبيهة بـDRMS ‏(1σ)؛ أفقية 95% ≈ 1.73·σH بفرض محاور متساوية، وعمودية 95% ≈ 1.96·σV." data-en="σH = HDOP·UERE is a DRMS-like 1σ value; horizontal 95% ≈ 1.73·σH assuming equal axes, vertical 95% ≈ 1.96·σV.">σH = HDOP·UERE قيمة شبيهة بـDRMS ‏(1σ)؛ أفقية 95% ≈ 1.73·σH بفرض محاور متساوية، وعمودية 95% ≈ 1.96·σV.</li>
+      </ul></div>
+    <div class="card"><strong data-ar="مراجع علمية" data-en="Scientific references">مراجع علمية</strong>
+      <ul class="small">
+        <li>Kaplan &amp; Hegarty, <em>Understanding GPS/GNSS: Principles and Applications</em>, 3rd ed.</li>
+        <li>Misra &amp; Enge, <em>Global Positioning System: Signals, Measurements, and Performance</em>.</li>
+        <li>NMEA 0183 Standard, National Marine Electronics Association.</li>
+        <li>Saastamoinen, J. (1972), atmospheric correction models.</li>
+        <li>WGS 84 Reference Frame, NGA.STND.0036.</li>
+        <li>Snyder, J.P., <em>Map Projections: A Working Manual</em> (UTM series).</li>
+      </ul></div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS — LAB 02</p>
+  <p class="row" style="justify-content:center">
+    <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a>
+    <a href="tel:+17633422732" dir="ltr">+17633422732</a>
+    <a href="tel:+447576061496" dir="ltr">+447576061496</a>
+    <a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" target="_blank" rel="noopener" data-ar="المنصة الموحدة" data-en="Unified Platform">المنصة الموحدة</a>
+    <a href="https://murtaza-omr.github.io/" target="_blank" rel="noopener" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a>
+  </p>
+</footer>
+</div>
+
+<button id="sabBall" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+  <span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><span>صابونة AI · Sabouna AI</span>
+    <button class="btn alt" id="sabClose" type="button" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabSugg"></div>
+  <form id="sabForm"><input id="sabInput" type="text" autocomplete="off" aria-label="Ask Sabouna">
+    <button class="btn" id="sabSend" type="submit" data-ar="أرسل" data-en="Send">أرسل</button></form>
+</div>
+<script>
+"use strict";
+/* ===== Pure computation core (also unit-tested under Node) ===== */
+const D2R=Math.PI/180, R2D=180/Math.PI, C_LIGHT=299792458;
+const WGS84={a:6378137.0,f:1/298.257223563};
+WGS84.e2=WGS84.f*(2-WGS84.f);
+const CONST_COLORS={GPS:"#38bdf8",GLONASS:"#f87171",Galileo:"#10d9a3",BeiDou:"#fbbf24"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+function normLon(lon){if(!isFinite(lon))return 0;
+  return ((lon+180)%360+360)%360-180;} // -> [-180,180)
+function matInv(M){const n=M.length,A=M.map((r,i)=>r.concat(M.map((_,j)=>i===j?1:0)));
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+    if(Math.abs(A[p][c])<1e-14)return null;const t=A[c];A[c]=A[p];A[p]=t;
+    const d=A[c][c];for(let j=0;j<2*n;j++)A[c][j]/=d;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c];if(f)for(let j=0;j<2*n;j++)A[r][j]-=f*A[c][j];}}
+  return A.map(r=>r.slice(n));}
+function computeDOP(sats){ // sats: [{az,el}] degrees, used set
+  if(!sats||sats.length<4)return null;
+  const H=sats.map(s=>{const az=s.az*D2R,el=s.el*D2R;
+    return [-Math.cos(el)*Math.sin(az),-Math.cos(el)*Math.cos(az),-Math.sin(el),1];});
+  const N=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  H.forEach(r=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++)N[i][j]+=r[i]*r[j];});
+  const Q=matInv(N); if(!Q)return null;
+  const hdop=Math.sqrt(Math.max(0,Q[0][0]+Q[1][1])),vdop=Math.sqrt(Math.max(0,Q[2][2])),
+        tdop=Math.sqrt(Math.max(0,Q[3][3]));
+  return {hdop,vdop,tdop,pdop:Math.sqrt(hdop*hdop+vdop*vdop),
+          gdop:Math.sqrt(hdop*hdop+vdop*vdop+tdop*tdop),Q};}
+function llhToEcef(lat,lon,h){const phi=clamp(lat,-90,90)*D2R,lam=normLon(lon)*D2R,a=WGS84.a,e2=WGS84.e2;
+  const N=a/Math.sqrt(1-e2*Math.sin(phi)**2);
+  return {x:(N+h)*Math.cos(phi)*Math.cos(lam),y:(N+h)*Math.cos(phi)*Math.sin(lam),
+          z:(N*(1-e2)+h)*Math.sin(phi)};}
+function ecefToLlh(x,y,z){const a=WGS84.a,e2=WGS84.e2,p=Math.hypot(x,y);
+  if(p<1e-9){const b=a*(1-WGS84.f); // on the polar axis: longitude undefined -> 0
+    return {lat:z===0?0:(z>0?90:-90),lon:0,h:Math.abs(z)-b};}
+  const lon=Math.atan2(y,x);
+  let lat=Math.atan2(z,p*(1-e2)),h=0;
+  for(let i=0;i<12;i++){const N=a/Math.sqrt(1-e2*Math.sin(lat)**2);
+    h=p/Math.cos(lat)-N;lat=Math.atan2(z,p*(1-e2*N/(N+h)));}
+  const N=a/Math.sqrt(1-e2*Math.sin(lat)**2);h=p/Math.cos(lat)-N;
+  return {lat:lat*R2D,lon:lon*R2D,h};}
+function ecefToEnu(p,base){const b=llhToEcef(base.lat,base.lon,base.h);
+  const dx=p.x-b.x,dy=p.y-b.y,dz=p.z-b.z,phi=clamp(base.lat,-90,90)*D2R,lam=normLon(base.lon)*D2R;
+  return {e:-Math.sin(lam)*dx+Math.cos(lam)*dy,
+    n:-Math.sin(phi)*Math.cos(lam)*dx-Math.sin(phi)*Math.sin(lam)*dy+Math.cos(phi)*dz,
+    u:Math.cos(phi)*Math.cos(lam)*dx+Math.cos(phi)*Math.sin(lam)*dy+Math.sin(phi)*dz};}
+function toDMS(deg,isLat){const hemi=isLat?(deg>=0?"N":"S"):(deg>=0?"E":"W");
+  // round total centiseconds first so 59.999" carries into minutes/degrees
+  let cs=Math.round(Math.abs(deg)*360000);
+  const d=Math.floor(cs/360000);cs-=d*360000;
+  const m=Math.floor(cs/6000);const sec=(cs-m*6000)/100;
+  return d+"°"+String(m).padStart(2,"0")+"'"+sec.toFixed(2).padStart(5,"0")+'"'+hemi;}
+function parseDMSDetailed(str){if(typeof str!=="string")return null;
+  const m=str.trim().match(/^([+-]?\d+(?:\.\d+)?)\s*[°d]?\s*(?:(\d+(?:\.\d+)?)\s*['′m]?\s*)?(?:(\d+(?:\.\d+)?)\s*["″s]?\s*)?([NSEW])?$/i);
+  if(!m)return null;
+  const deg=parseFloat(m[1]),min=m[2]==null?0:parseFloat(m[2]),
+        sec=m[3]==null?0:parseFloat(m[3]),hemi=(m[4]||"").toUpperCase()||null;
+  if(min>=60||sec>=60)return null;
+  if(m[1].includes(".")&&m[2]!=null)return null; // fractional degrees + minutes: ambiguous
+  if(m[2]!=null&&m[2].includes(".")&&m[3]!=null)return null; // fractional minutes + seconds
+  const isLat=hemi==="N"||hemi==="S";
+  const limit=isLat?90:180;
+  if(Math.abs(deg)>limit)return null;
+  if(Math.abs(deg)===limit&&(min>0||sec>0))return null;
+  let v=Math.abs(deg)+min/60+sec/3600;
+  if(deg<0)v=-v;
+  if(hemi==="S"||hemi==="W")v=-Math.abs(v);
+  if(hemi==="N"||hemi==="E")v=Math.abs(v);
+  // no hemisphere: |value|>90 can only be longitude, <=90 routes to latitude
+  return isFinite(v)?{value:v,hemi,isLat:hemi?isLat:Math.abs(v)<=90}:null;}
+function parseDMS(str){const r=parseDMSDetailed(str);return r?r.value:null;}
+function utm(lat,lon){const a=WGS84.a,f=WGS84.f,e2=WGS84.e2,ep2=e2/(1-e2),k0=0.9996;
+  // normalize to [-180,180); the +180 meridian itself belongs to zone 60
+  let lonN=normLon(lon);
+  if(lonN===-180&&lon>0)lonN=180;
+  const zone=clamp(Math.floor((lonN+180)/6)+1,1,60),lon0=(zone-1)*6-180+3;
+  const phi=clamp(lat,-90,90)*D2R,lam=(lonN-lon0)*D2R;
+  const N=a/Math.sqrt(1-e2*Math.sin(phi)**2),T=Math.tan(phi)**2,C=ep2*Math.cos(phi)**2,
+        A=Math.cos(phi)*lam;
+  const M=a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*phi-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*phi)
+    +(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*phi)-(35*e2**3/3072)*Math.sin(6*phi));
+  let x=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120)+500000;
+  let y=k0*(M+N*Math.tan(phi)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24
+    +(61-58*T+T*T+600*C-330*ep2)*A**6/720));
+  if(lat<0)y+=10000000;
+  return {zone,hemi:lat>=0?"N":"S",easting:x,northing:y,lon0};}
+function haversine(lat1,lon1,lat2,lon2){const R=6371008.8,dphi=(lat2-lat1)*D2R,dlam=normLon(lon2-lon1)*D2R;
+  const a=Math.sin(dphi/2)**2+Math.cos(lat1*D2R)*Math.cos(lat2*D2R)*Math.sin(dlam/2)**2;
+  const dist=2*R*Math.asin(Math.sqrt(a));
+  const y=Math.sin(dlam)*Math.cos(lat2*D2R);
+  const x=Math.cos(lat1*D2R)*Math.sin(lat2*D2R)-Math.sin(lat1*D2R)*Math.cos(lat2*D2R)*Math.cos(dlam);
+  return {dist,bearing:(Math.atan2(y,x)*R2D+360)%360};}
+function ionoDelay(tecTECU,elDeg,freqMHz){freqMHz=freqMHz||1575.42;
+  tecTECU=clamp(isFinite(tecTECU)?tecTECU:0,0,300);elDeg=clamp(isFinite(elDeg)?elDeg:35,0,90);
+  const f=freqMHz*1e6,vert=40.3*(tecTECU*1e16)/(f*f);
+  const Re=6371000,H=350000,el=elDeg*D2R;
+  const map=1/Math.sqrt(Math.max(0.05,1-Math.pow(Re*Math.cos(el)/(Re+H),2)));
+  return {vertical:vert,slant:vert*map,mapping:map};}
+function saastamoinen(pressHPa,tempC,rhPct,elDeg){
+  pressHPa=clamp(isFinite(pressHPa)?pressHPa:1013,500,1100);
+  tempC=clamp(isFinite(tempC)?tempC:25,-40,60);
+  rhPct=clamp(isFinite(rhPct)?rhPct:40,0,100);
+  elDeg=clamp(isFinite(elDeg)?elDeg:35,3,90);
+  const Tk=tempC+273.15;
+  const es=6.112*Math.exp(17.67*tempC/(tempC+243.5)),e=rhPct/100*es;
+  const z=(90-elDeg)*D2R;
+  const zen=0.002277*(pressHPa+(1255/Tk+0.05)*e);
+  const slant=0.002277/Math.cos(z)*(pressHPa+(1255/Tk+0.05)*e-Math.pow(Math.tan(z),2));
+  return {zenith:zen,slant:Math.max(0,slant),vapourHPa:e};}
+function multipathTerm(elDeg){elDeg=clamp(isFinite(elDeg)?elDeg:35,0,90);
+  return 0.4*Math.exp(-elDeg/25)+0.02;} // educational empirical
+function errorBudget(o){o={tec:clamp(isFinite(o.tec)?o.tec:20,0,300),
+    el:clamp(isFinite(o.el)?o.el:35,3,90),press:clamp(isFinite(o.press)?o.press:1013,500,1100),
+    temp:clamp(isFinite(o.temp)?o.temp:25,-40,60),rh:clamp(isFinite(o.rh)?o.rh:40,0,100),
+    rxNoise:clamp(isFinite(o.rxNoise)?o.rxNoise:0.3,0,5),
+    orbit:clamp(isFinite(o.orbit)?o.orbit:0.8,0,10)};
+  const iono=ionoDelay(o.tec,o.el),tropo=saastamoinen(o.press,o.temp,o.rh,o.el);
+  const parts={ionoRaw:iono.slant,ionoRes:0.5*iono.slant,tropoRaw:tropo.slant,
+    tropoRes:0.1*tropo.slant,multipath:multipathTerm(o.el),rxNoise:o.rxNoise,orbit:o.orbit};
+  parts.uere=Math.sqrt(parts.ionoRes**2+parts.tropoRes**2+parts.multipath**2
+    +parts.rxNoise**2+parts.orbit**2);
+  return {iono,tropo,parts,inputs:o};}
+const MODES={
+ SPP:{a:1.8,bPpm:0,noiseF:1,ageRate:0,vF:1.7,ar:"نقطة مفردة بلا تصحيحات",en:"Single point, no corrections"},
+ DGPS:{a:0.35,bPpm:0,noiseF:0.15,ageRate:0.005,vF:1.7,ar:"تصحيحات تفاضلية كودية",en:"Code differential corrections"},
+ RTKF:{a:0.25,bPpm:1,noiseF:0.03,ageRate:0.003,vF:1.6,ar:"RTK عائم — غموض طور غير محلول",en:"RTK float — ambiguities unresolved"},
+ RTK:{a:0.008,bPpm:1,noiseF:0.002,ageRate:0.002,vF:1.8,ar:"RTK ثابت — مواصفة نموذجية 8مم+1ppm",en:"RTK fixed — typical spec 8mm+1ppm"},
+ PPK:{a:0.010,bPpm:1,noiseF:0.002,ageRate:0,vF:1.8,ar:"معالجة لاحقة حركية 10مم+1ppm",en:"Post-processed kinematic 10mm+1ppm"}};
+function modeAccuracy(mode,baselineKm,ageS,hdop,uere){const m=MODES[mode];if(!m)return null;
+  const spec=m.a+m.bPpm*1e-6*baselineKm*1000;
+  const ageTerm=Math.min(1.5,m.ageRate*ageS);
+  if(hdop==null||!isFinite(hdop)) // no fix: never invent an accuracy
+    return {spec,dopTerm:null,ageTerm,h:null,v:null,noFix:true,vF:m.vF};
+  const dopTerm=hdop*uere*m.noiseF;
+  const h=Math.sqrt(spec*spec+dopTerm*dopTerm+ageTerm*ageTerm);
+  return {spec,dopTerm,ageTerm,h,v:h*m.vF,noFix:false,vF:m.vF};}
+function mulberry32(seed){let t=seed>>>0;return function(){t+=0x6D2B79F5;
+  let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
+function gauss(rng){let u=0,v=0;while(!u)u=rng();while(!v)v=rng();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function solveSPP(opts){ // opts {lat,lon,h,sats:[{az,el,prn,constellation}],noise,clockBias,seed}
+  opts.lat=clamp(opts.lat,-89,89);opts.lon=normLon(opts.lon);
+  const truth=llhToEcef(opts.lat,opts.lon,opts.h),phi=opts.lat*D2R,lam=opts.lon*D2R;
+  const rng=mulberry32(opts.seed|0),range=20200000;
+  const satEcef=opts.sats.map(s=>{const az=s.az*D2R,el=s.el*D2R;
+    const e=Math.cos(el)*Math.sin(az),n=Math.cos(el)*Math.cos(az),u=Math.sin(el);
+    // ENU unit -> ECEF
+    const ux=-Math.sin(lam)*e-Math.sin(phi)*Math.cos(lam)*n+Math.cos(phi)*Math.cos(lam)*u;
+    const uy=Math.cos(lam)*e-Math.sin(phi)*Math.sin(lam)*n+Math.cos(phi)*Math.sin(lam)*u;
+    const uz=Math.cos(phi)*n+Math.sin(phi)*u;
+    return {x:truth.x+range*ux,y:truth.y+range*uy,z:truth.z+range*uz};});
+  const pr=satEcef.map(s=>Math.hypot(s.x-truth.x,s.y-truth.y,s.z-truth.z)
+    +opts.clockBias+gauss(rng)*opts.noise);
+  // initial guess: truth offset by (+150,-100,+80) m ENU approx via ECEF shift, clock 0
+  let est={x:truth.x+150,y:truth.y-100,z:truth.z+80},clk=0,converged=false;const iters=[];
+  for(let it=0;it<15;it++){const H=[],res=[];
+    satEcef.forEach((s,i)=>{const dx=s.x-est.x,dy=s.y-est.y,dz=s.z-est.z;
+      const rho=Math.hypot(dx,dy,dz);
+      H.push([-dx/rho,-dy/rho,-dz/rho,1]);res.push(pr[i]-(rho+clk));});
+    const N=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],g=[0,0,0,0];
+    H.forEach((r,i)=>{for(let a=0;a<4;a++){g[a]+=r[a]*res[i];
+      for(let b=0;b<4;b++)N[a][b]+=r[a]*r[b];}});
+    const Ni=matInv(N);if(!Ni)return {ok:false,reason:"singular"};
+    const dx=[0,1,2,3].map(a=>Ni[a][0]*g[0]+Ni[a][1]*g[1]+Ni[a][2]*g[2]+Ni[a][3]*g[3]);
+    est.x+=dx[0];est.y+=dx[1];est.z+=dx[2];clk+=dx[3];
+    const step=Math.hypot(dx[0],dx[1],dx[2],dx[3]); // position + clock step
+    iters.push({it:it+1,step,clock:clk});
+    if(step<1e-6){converged=true;break;}}
+  const residuals=satEcef.map((s,i)=>pr[i]-(Math.hypot(s.x-est.x,s.y-est.y,s.z-est.z)+clk));
+  const enu=ecefToEnu(est,{lat:opts.lat,lon:opts.lon,h:opts.h});
+  const llh=ecefToLlh(est.x,est.y,est.z);
+  return {ok:true,converged,redundancy:opts.sats.length-4,iters,residuals,est,clock:clk,llh,enu,
+    errH:Math.hypot(enu.e,enu.n),err3d:Math.hypot(enu.e,enu.n,enu.u),
+    rmsRes:Math.sqrt(residuals.reduce((a,r)=>a+r*r,0)/residuals.length)};}
+function nmeaChecksum(body){let c=0;for(let i=0;i<body.length;i++)c^=body.charCodeAt(i);
+  return c.toString(16).toUpperCase().padStart(2,"0");}
+function parseNMEA(text){
+  const lines=String(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const CAP=1000,truncated=lines.length>CAP;
+  const out=[];
+  lines.slice(0,CAP).forEach(line=>{
+    const m=line.match(/^\$([^*]*)\*([0-9A-Fa-f]{2})$/);
+    if(!m){out.push({raw:line,valid:false,trusted:false,error:"format",type:"???",
+      talker:"",fields:[],parsed:{}});return;}
+    const body=m[1];
+    if(!body){out.push({raw:line,valid:false,trusted:false,error:"empty-body",
+      type:"???",talker:"",fields:[],parsed:{}});return;}
+    const given=m[2].toUpperCase(),calc=nmeaChecksum(body);
+    const f=body.split(",");
+    const rawType=(f[0]||"").slice(2),rawTalker=(f[0]||"").slice(0,2);
+    const type=/^[A-Z]{3}$/.test(rawType)?rawType:"???";
+    const talker=/^[A-Z]{2}$/.test(rawTalker)?rawTalker:"??";
+    const rec={raw:line,valid:given===calc,trusted:given===calc,
+      given,calc,type,talker,fields:f.slice(1),parsed:{},invalidFields:[]};
+    const badField=field=>{if(field&&!rec.invalidFields.includes(field))
+      rec.invalidFields.push(field);};
+    const num=(v,field)=>{if(v==null||v==="")return null;
+      // strict: whole field must be numeric, trailing junk is invalid
+      if(!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(v)){badField(field);return null;}
+      const n=parseFloat(v);return isFinite(n)?n:null;};
+    const coord=(v,hemi,isLat,field)=>{
+      if(v==null||v==="")return null;
+      const validHemi=isLat?(hemi==="N"||hemi==="S"):(hemi==="E"||hemi==="W");
+      // strict ddmm.mmmm (lat) / dddmm.mmmm (lon) shape: a decimal-degree
+      // lookalike such as 33.3152 is ambiguous here and rejected as invalid
+      const shape=isLat?/^\d{4}(\.\d+)?$/:/^\d{5}(\.\d+)?$/;
+      if(!validHemi||!shape.test(v)){badField(field);return null;}
+      const n=parseFloat(v),d=Math.floor(n/100),min=n-d*100;
+      if(min>=60||d>(isLat?90:180)||(d===(isLat?90:180)&&min>0)){
+        badField(field);return null;}
+      let dec=d+min/60;
+      if(hemi==="S"||hemi==="W")dec=-dec;return dec;};
+    const checkTime=v=>{if(v&&!/^\d{6}(\.\d+)?$/.test(v))badField("time");return v;};
+    if(type==="GGA"){rec.parsed={time:checkTime(f[1]),lat:coord(f[2],f[3],true,"lat"),
+      lon:coord(f[4],f[5],false,"lon"),
+      fixQuality:num(f[6],"fixQuality"),satellites:num(f[7],"satellites"),
+      hdop:num(f[8],"hdop"),altitudeM:num(f[9],"altitudeM"),
+      geoidSepM:num(f[11],"geoidSepM")};}
+    else if(type==="GSA"){const prns=f.slice(3,15).filter(Boolean);
+      if(prns.some(x=>!/^\d+$/.test(x)))badField("usedPrns");
+      rec.parsed={mode:f[1],fixType:num(f[2],"fixType"),
+      usedPrns:prns.filter(x=>/^\d+$/.test(x)),
+      pdop:num(f[15],"pdop"),hdop:num(f[16],"hdop"),vdop:num(f[17],"vdop")};}
+    else if(type==="GSV"){const sats=[];
+      for(let i=4;i<f.length;i+=4){
+        if(!f[i]){ // empty group slot (e.g. trailing comma): truncated group
+          if(f.slice(i).every(x=>!x)){
+            if(sats.length)sats[sats.length-1].truncated=true;
+            else sats.push({prn:"",el:null,az:null,snr:null,truncated:true});
+            break;}
+          continue;}
+        if(!/^\d+$/.test(f[i]))badField("prn");
+        // missing OR empty el/az/snr (incl. trailing comma) = truncated group
+        const trunc=i+3>=f.length||!f[i+1]||!f[i+2]||!f[i+3];
+        sats.push({prn:f[i],el:num(f[i+1],"el"),az:num(f[i+2],"az"),
+          snr:i+3<f.length?num(f[i+3],"snr"):null,truncated:trunc});}
+      rec.parsed={msgs:num(f[1],"msgs"),msgNum:num(f[2],"msgNum"),
+        satsInView:num(f[3],"satsInView"),satellites:sats};}
+    else if(type==="RMC"){const spd=num(f[7],"speedKnots");
+      if(f[9]&&!/^\d{6}$/.test(f[9]))badField("date");
+      rec.parsed={time:checkTime(f[1]),status:f[2],
+      lat:coord(f[3],f[4],true,"lat"),lon:coord(f[5],f[6],false,"lon"),
+      speedKnots:spd,speedKmh:spd==null?null:spd*1.852,
+      courseDeg:num(f[8],"courseDeg"),date:f[9]};}
+    else if(type==="VTG"){rec.parsed={courseTrue:num(f[1],"courseTrue"),
+      courseMag:num(f[3],"courseMag"),speedKnots:num(f[5],"speedKnots"),
+      speedKmh:num(f[7],"speedKmh")};}
+    out.push(rec);});
+  out.truncated=truncated;out.totalLines=lines.length;out.cap=CAP;
+  return out;}
+function parseCSV(text){const rows=[];let row=[],cur="",q=false;
+  const s=String(text||"");
+  for(let i=0;i<s.length;i++){const ch=s[i];
+    if(q){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+    else if(ch==='"')q=true;
+    else if(ch===","){row.push(cur);cur="";}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&s[i+1]==="\n")i++;
+      row.push(cur);cur="";if(row.some(c=>c.trim()!==""))rows.push(row);row=[];}
+    else cur+=ch;}
+  row.push(cur);if(row.some(c=>c.trim()!==""))rows.push(row);
+  return rows;}
+function qualityScore(usedCount,hdop,avgSnr){if(hdop==null||!usedCount)return 0;
+  return Math.round(clamp(40*Math.min(usedCount/12,1)+30*Math.exp(-hdop/2)
+    +30*clamp((avgSnr-25)/25,0,1),0,100));}
+function multipathRisk(elDeg,hM){
+  if(elDeg==null||!isFinite(elDeg))return {score:null,level:"na"};
+  const score=clamp((35-elDeg)/35,0,1)*0.7
+  +clamp(hM/10,0,1)*0.3;return {score,
+  level:score>0.55?"high":score>0.3?"medium":"low"};}
+const STRICT_NUM=/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+function parseSatRows(rows){ // rows from parseCSV -> {sats,errors,headerSkipped}
+  const validConsts=Object.keys(CONST_COLORS),out=[],errors=[],seen=new Set();
+  let start=0;
+  if(rows.length&&rows[0].join(",").toLowerCase().includes("constellation"))start=1;
+  for(let i=start;i<rows.length;i++){
+    const r=rows[i].map(c=>String(c).trim());
+    if(!r.length||r[0].startsWith("#"))continue; // provenance comment lines
+    if(r[0].toLowerCase()==="constellation")continue; // header row
+    const line=i+1;
+    if(r.length<5){errors.push(line+": missing columns / أعمدة ناقصة");continue;}
+    const cons=validConsts.find(c=>c.toLowerCase()===r[0].toLowerCase());
+    if(!cons){errors.push(line+": unknown constellation / كوكبة غير معروفة "+r[0]);continue;}
+    if(!/^[+-]?\d+$/.test(r[1])){errors.push(line+": PRN not an integer / PRN ليس عدداً صحيحاً "+r[1]);continue;}
+    const prn=parseInt(r[1],10);
+    if(prn<1||prn>999){errors.push(line+": PRN out of range 1-999 / PRN خارج النطاق "+r[1]);continue;}
+    if(![r[2],r[3],r[4]].every(v=>STRICT_NUM.test(v))){
+      errors.push(line+": invalid numeric value / قيمة رقمية غير صالحة");continue;}
+    let az=parseFloat(r[2]);const el=parseFloat(r[3]),snr=parseFloat(r[4]);
+    if(az<0||az>360){errors.push(line+": azimuth out of range 0-360 / السمت خارج النطاق");continue;}
+    if(az===360)az=0;
+    if(el<0||el>90){errors.push(line+": elevation out of range 0-90 / الارتفاع خارج النطاق");continue;}
+    if(snr<0||snr>70){errors.push(line+": SNR out of range 0-70 / SNR خارج النطاق");continue;}
+    let used=true;
+    if(r.length>=6&&r[5]!==""){const u=r[5].toLowerCase();
+      if(u==="true"||u==="1"||u==="yes")used=true;
+      else if(u==="false"||u==="0"||u==="no")used=false;
+      else{errors.push(line+": invalid used flag / قيمة used غير صالحة "+r[5]);continue;}}
+    const key=cons+"-"+prn;
+    if(seen.has(key)){errors.push(line+": duplicate "+key+" / قمر مكرر");continue;}
+    seen.add(key);
+    out.push({constellation:cons,prn,az,el,snr,used});}
+  return {sats:out,errors,headerSkipped:start===1};}
+const SAMPLE_SATS=[
+ ["GPS",5,42,68,47],["GPS",12,140,52,44],["GPS",18,255,38,41],["GPS",25,318,24,38],
+ ["GPS",31,85,15,35],["GLONASS",7,190,61,45],["GLONASS",15,285,44,42],
+ ["GLONASS",21,20,29,39],["Galileo",11,105,74,48],["Galileo",19,220,47,43],
+ ["Galileo",27,340,33,40],["BeiDou",9,165,57,44],["BeiDou",23,60,41,41],
+ ["BeiDou",32,300,18,36]].map(a=>({constellation:a[0],prn:a[1],az:a[2],el:a[3],snr:a[4],used:true}));
+if(typeof module!=="undefined"&&module.exports){module.exports={computeDOP,llhToEcef,
+  ecefToLlh,ecefToEnu,parseDMS,toDMS,utm,haversine,ionoDelay,saastamoinen,
+  errorBudget,modeAccuracy,solveSPP,nmeaChecksum,parseNMEA,parseCSV,parseSatRows,
+  qualityScore,multipathRisk,matInv,SAMPLE_SATS,esc,normLon,parseDMSDetailed,
+  ionoDelay:ionoDelay,saastamoinen:saastamoinen};}
+
+/* ===== UI layer ===== */
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+let lang="ar";
+const L=(ar,en)=>lang==="ar"?ar:en;
+let sats=JSON.parse(JSON.stringify(SAMPLE_SATS));
+let mask=10,lastNMEA=[],lastSPP=null,dataSource="synthetic"; // or "user"
+const generalHistory=[]; // only general (server) Q/A turns, never local live-data answers
+function markUserData(){dataSource="user";updateProvTags();}
+function updateProvTags(){document.querySelectorAll(".provTag").forEach(el=>{
+  if(dataSource==="user"){el.className="tag user provTag";
+    el.textContent=L("بيانات المستخدم / User data","User data / بيانات المستخدم");}
+  else{el.className="tag syn provTag";
+    el.textContent=el.id==="provHero"
+      ?L("بيانات البداية: عيّنة اصطناعية / Synthetic sample","Starting data: Synthetic sample / عيّنة اصطناعية")
+      :L("عيّنة اصطناعية / Synthetic sample","Synthetic sample / عيّنة اصطناعية");}});}
+const events=[];
+function logEvent(ar,en){const now=new Date();
+  const t=now.toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB");
+  events.unshift({t,iso:now.toISOString(),ar,en});
+  if(events.length>60)events.pop();renderLog();}
+function renderLog(){const html=events.map(e=>"<li><span class='mut'>"+esc(e.t)+"</span> "
+  +esc(lang==="ar"?e.ar:e.en)+"</li>").join("");
+  $("logList").innerHTML=html;$("logList2").innerHTML=html;}
+function fmt(v,d){return v==null||!isFinite(v)?"—":Number(v).toFixed(d==null?2:d);}
+function fmtLen(m){if(m==null||!isFinite(m))return "—";
+  const a=Math.abs(m);
+  return a<0.1?(m*1000).toFixed(1)+" mm":a<1?(m*100).toFixed(1)+" cm":m.toFixed(3)+" m";}
+function usedSats(){return sats.filter(s=>s.used&&s.el>=mask);}
+function num(id,def){const v=parseFloat($(id).value);return isFinite(v)?v:def;}
+function download(name,content,type){const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain;charset=utf-8"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+const anims={},animLast={};
+function animate(key,draw){if(anims[key])cancelAnimationFrame(anims[key]);
+  const now=performance.now();
+  // rapid slider/input ticks: update instantly instead of restarting the collapse
+  if(animLast[key]&&now-animLast[key]<500){animLast[key]=now;draw(1);return;}
+  animLast[key]=now;
+  const t0=now,dur=matchMedia("(prefers-reduced-motion: reduce)").matches?0:450;
+  const step=t=>{const p=dur?clamp((t-t0)/dur,0,1):1;draw(1-Math.pow(1-p,3));
+    if(p<1)anims[key]=requestAnimationFrame(step);};
+  anims[key]=requestAnimationFrame(step);}
+function fontFor(cv,px,weight){ // scale text so it stays legible on 320-390px phones
+  const scale=cv.clientWidth?clamp(cv.width/cv.clientWidth,1,2.2):1;
+  return (weight?weight+" ":"")+Math.round(px*scale)+"px system-ui";}
+function rr(ctx,x,y,w,h,r){if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,w,h,r);return;}
+  r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function axes(ctx,w,h,pad){ctx.strokeStyle="rgba(125,211,252,.35)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad,10);ctx.lineTo(pad,h-pad);ctx.lineTo(w-10,h-pad);ctx.stroke();
+  ctx.fillStyle="#9db4d4";}
+function currentState(){const used=usedSats(),dop=computeDOP(used);
+  const uere=num("uereInput",2.5); // read-only field: use exactly what is displayed
+  const mode=$("modeSel").value,base=clamp(num("baselineInput",5),0,200),
+        age=clamp(num("ageInput",0),0,3600);
+  const acc=modeAccuracy(mode,base,age,dop?dop.hdop:null,uere);
+  const avgSnr=used.length?used.reduce((a,s)=>a+s.snr,0)/used.length:0;
+  const avgEl=used.length?used.reduce((a,s)=>a+s.el,0)/used.length:0;
+  const qual=qualityScore(used.length,dop?dop.hdop:null,avgSnr);
+  const mp=multipathRisk(used.length?Math.min.apply(null,used.map(s=>s.el)):null,
+    clamp(num("mpH",1.5),0,100));
+  const consts=[...new Set(sats.map(s=>s.constellation))];
+  return {used,dop,uere,mode,base,age,acc,avgSnr,avgEl,qual,mp,consts};}
+function renderDashboard(st){const d=st.dop;
+  const fix=!d?L("لا حل (<4 أقمار/هندسة مفردة)","No fix (<4 sats / singular)")
+    :st.mode==="RTK"?L("RTK ثابت (تقديري)","RTK Fixed (estimated)")
+    :st.mode==="RTKF"?L("RTK عائم (تقديري)","RTK Float (estimated)")
+    :st.mode+" "+L("(تقديري)","(estimated)");
+  const mpTxt=st.mp.level==="na"?L("غير متاحة (لا أقمار مستخدمة)","N/A (no used satellites)")
+    :st.mp.level==="high"?L("عالية","High"):st.mp.level==="medium"?L("متوسطة","Medium"):L("منخفضة","Low");
+  const noFix=L("— / لا حل","— / No fix");
+  const cards=[
+   [L("الأقمار المستخدمة / الكل","Satellites used / total"),st.used.length+" / "+sats.length,
+    L("زاوية الحجب","mask")+" "+mask+"°"],
+   [L("الكوكبات الحاضرة","Constellations present"),st.consts.length,st.consts.join(", ")],
+   ["HDOP",d?fmt(d.hdop):"—",L("أفقي","horizontal")],
+   ["VDOP",d?fmt(d.vdop):"—",L("عمودي","vertical")],
+   ["PDOP / GDOP",d?fmt(d.pdop)+" / "+fmt(d.gdop):"—","TDOP "+(d?fmt(d.tdop):"—")],
+   ["σH / σV",d?fmtLen(d.hdop*st.uere)+" / "+fmtLen(d.vdop*st.uere):noFix,"UERE "+fmt(st.uere,3)+" m"],
+   [L("الحل / الوضع","Fix / mode"),fix,st.mode],
+   [L("طول خط الأساس","Baseline length"),fmt(st.base,1)+" km",
+    L("عمر التصحيح","correction age")+" "+fmt(st.age,0)+" s"],
+   [L("الدقة التقديرية H / V","Estimated accuracy H / V"),
+    st.acc.h==null?noFix:fmtLen(st.acc.h)+" / "+fmtLen(st.acc.v),
+    st.acc.h==null?L("لا حل DOP — لا دقة مخترعة","no DOP solution — no invented accuracy")
+      :L("نموذج تعليمي 1σ","educational 1σ model")],
+   [L("مخاطر المسار المتعدد","Multipath risk"),mpTxt,
+    L("أدنى ارتفاع مستخدم","lowest used el.")+" "+(st.used.length?fmt(Math.min.apply(null,st.used.map(s=>s.el)),0)+"°":"—")],
+   [L("درجة جودة البيانات","Data-quality score"),st.qual+" / 100",
+    "SNR "+fmt(st.avgSnr,1)+" dB-Hz"],
+   ["UERE",fmt(st.uere,3)+" m",L("من ميزانية الأخطاء","from error budget")]];
+  $("kpis").innerHTML=cards.map(c=>"<div class='card'><div class='lbl'>"+esc(c[0])
+    +"</div><div class='kpi'>"+esc(c[1])+"</div><div class='small mut'>"+esc(c[2])+"</div></div>").join("");
+  $("qualFormula").textContent=L(
+   "درجة الجودة = 40·min(المستخدمة/12,1) + 30·exp(−HDOP/2) + 30·clamp((SNR−25)/25) = "+st.qual+"/100",
+   "Quality = 40·min(used/12,1) + 30·exp(−HDOP/2) + 30·clamp((SNR−25)/25) = "+st.qual+"/100");
+  drawDopChart(st);}
+function drawDopChart(st){const cv=$("dopChart"),ctx=cv.getContext("2d");
+  const vals=st.dop?[["HDOP",st.dop.hdop],["VDOP",st.dop.vdop],["PDOP",st.dop.pdop],
+    ["TDOP",st.dop.tdop],["GDOP",st.dop.gdop]]:[];
+  animate("dop",p=>{ctx.clearRect(0,0,cv.width,cv.height);axes(ctx,cv.width,cv.height,44);
+    if(!vals.length){ctx.fillStyle="#fca5a5";ctx.font=fontFor(cv,15,"bold");
+      ctx.fillText(L("لا حل DOP — أضف أقماراً مستخدمة فوق الحجب","No DOP solution — add used satellites above the mask"),50,110);return;}
+    const max=Math.max.apply(null,vals.map(v=>v[1]))*1.2,bw=(cv.width-70)/vals.length;
+    const cols=["#10d9a3","#38bdf8","#a78bfa","#fbbf24","#f87171"];
+    vals.forEach((v,i)=>{const h=(cv.height-70)*(v[1]/max)*p,x=54+i*bw;
+      ctx.fillStyle=cols[i];rr(ctx,x,cv.height-44-h,bw*0.62,h,6);ctx.fill();
+      ctx.fillStyle="#e8f2ff";ctx.font=fontFor(cv,13,"bold");
+      ctx.fillText(v[1].toFixed(2),x,cv.height-52-h);
+      ctx.fillStyle="#9db4d4";ctx.font=fontFor(cv,12);ctx.fillText(v[0],x,cv.height-24);});});}
+function renderSats(){const tb=$("satBody");
+  const ae=document.activeElement;
+  const focusKey=ae&&tb.contains(ae)&&ae.dataset&&ae.dataset.k
+    ?{i:ae.dataset.i,k:ae.dataset.k}:null;
+  if(!sats.length){
+    tb.innerHTML="<tr><td colspan='7' class='mut'>"+esc(L(
+      "لا أقمار في الجدول — أضف قمراً أو استورد CSV أو استعد العيّنة الاصطناعية.",
+      "No satellites in the table — add one, import CSV, or restore the synthetic sample."))+"</td></tr>";
+  }else tb.innerHTML=sats.map((s,i)=>{const below=s.el<mask;
+    const id=s.constellation+" PRN "+s.prn;
+    const inp=(k,v,step,label)=>"<input type='number'"+(step?" step='"+step+"'":"")
+      +" data-i='"+i+"' data-k='"+k+"' value='"+esc(v)+"' style='width:"
+      +(k==="prn"?"64":"78")+"px' aria-label='"+esc(label+" — "+id)+"'>";
+    return "<tr"+(below?" style='opacity:.75'":"")+"><td><span class='dot' style='background:"
+    +(CONST_COLORS[s.constellation]||"#fff")+"'></span> "+esc(s.constellation)
+    +(below?" <span class='tag warn'>"+esc(L("تحت الحجب","below mask"))+"</span>":"")+"</td>"
+    +"<td>"+inp("prn",s.prn,null,"PRN")+"</td>"
+    +"<td>"+inp("az",s.az,"0.1",L("السمت","Azimuth"))+"</td>"
+    +"<td>"+inp("el",s.el,"0.1",L("الارتفاع","Elevation"))+"</td>"
+    +"<td>"+inp("snr",s.snr,"0.1","SNR")+"</td>"
+    +"<td><input type='checkbox' data-i='"+i+"' data-k='used' "+(s.used?"checked":"")
+    +" aria-label='"+esc(L("مستخدم","Used")+" — "+id)+"'></td>"
+    +"<td><button class='btn danger' data-del='"+i+"' type='button' aria-label='"
+    +esc(L("حذف","Delete")+" "+id)+"'>✕</button></td></tr>";}).join("");
+  const counts={};sats.forEach(s=>{counts[s.constellation]=(counts[s.constellation]||0)+1;});
+  $("constCounts").innerHTML=Object.keys(counts).map(c=>"<span class='dot' style='background:"
+    +(CONST_COLORS[c]||"#fff")+"'></span> "+esc(c)+": "+counts[c]).join(" &nbsp; ");
+  $("skyLegend").innerHTML=Object.keys(CONST_COLORS).map(c=>"<span><span class='dot' style='background:"
+    +CONST_COLORS[c]+"'></span> "+c+"</span>").join("");
+  tb.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{
+    const i=+inp.dataset.i,k=inp.dataset.k;
+    if(k==="used"){sats[i].used=inp.checked;markUserData();}
+    else{const raw=inp.value.trim();
+      if(!STRICT_NUM.test(raw)){satError(L("قيمة غير رقمية — أُبقيت القيمة السابقة.",
+        "Non-numeric value — previous value kept."));renderAll();return;}
+      let v=parseFloat(raw);
+      if(k==="prn"){if(!Number.isInteger(v)||v<1||v>999){
+          satError(L("PRN يجب أن يكون عدداً صحيحاً 1–999.","PRN must be an integer 1–999."));
+          renderAll();return;}
+        if(sats.some((o,j)=>j!==i&&o.constellation===sats[i].constellation&&o.prn===v)){
+          satError(L("قمر مكرر: "+sats[i].constellation+" "+v+" موجود أصلاً.",
+            "Duplicate satellite: "+sats[i].constellation+" "+v+" already exists."));
+          renderAll();return;}}
+      if(k==="az"){if(v<0||v>360){satError(L("السمت يجب 0–360°.","Azimuth must be 0–360°."));renderAll();return;}
+        if(v===360)v=0;}
+      if(k==="el"&&(v<0||v>90)){satError(L("الارتفاع يجب 0–90°.","Elevation must be 0–90°."));renderAll();return;}
+      if(k==="snr"&&(v<0||v>70)){satError(L("SNR يجب 0–70 dB-Hz.","SNR must be 0–70 dB-Hz."));renderAll();return;}
+      sats[i][k]=v;markUserData();}
+    logEvent("عُدّل قمر "+sats[i].constellation+" "+sats[i].prn,
+             "Edited satellite "+sats[i].constellation+" "+sats[i].prn);
+    renderAll();}));
+  tb.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    const s=sats.splice(+b.dataset.del,1)[0];markUserData();
+    logEvent("حُذف قمر "+s.constellation+" "+s.prn,"Removed satellite "+s.constellation+" "+s.prn);
+    renderAll();}));
+  if(focusKey){const el=tb.querySelector("input[data-i='"+focusKey.i+"'][data-k='"+focusKey.k+"']");
+    if(el)el.focus();}}
+function satError(msg){$("satMsg").innerHTML="<span class='err'>"+esc(msg)+"</span>";}
+let skyPts=[];
+function drawSky(){const cv=$("skyCanvas"),ctx=cv.getContext("2d");
+  const cx=cv.width/2,cy=cv.height/2,R=cv.width/2-34;skyPts=[];
+  ctx.clearRect(0,0,cv.width,cv.height);
+  [0,30,60].forEach(el=>{const r=R*(90-el)/90;ctx.strokeStyle="rgba(125,211,252,.3)";
+    ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+    ctx.fillStyle="#9db4d4";ctx.font=fontFor(cv,12);ctx.fillText(el+"°",cx+4,cy-r+14);});
+  ctx.strokeStyle="rgba(125,211,252,.18)";
+  for(let az=0;az<360;az+=30){ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+R*Math.sin(az*D2R),cy-R*Math.cos(az*D2R));ctx.stroke();}
+  ctx.fillStyle="#e8f2ff";ctx.font=fontFor(cv,16,"bold");
+  ctx.fillText("N",cx-5,20);ctx.fillText("S",cx-5,cv.height-8);
+  ctx.fillText("E",cv.width-22,cy+5);ctx.fillText("W",8,cy+5);
+  sats.forEach(s=>{const r=R*(90-s.el)/90,x=cx+r*Math.sin(s.az*D2R),y=cy-r*Math.cos(s.az*D2R);
+    const active=s.used&&s.el>=mask,rad=5+clamp((s.snr-25)/25,0,1)*8;
+    ctx.globalAlpha=active?1:0.32;ctx.fillStyle=CONST_COLORS[s.constellation]||"#fff";
+    ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();
+    ctx.strokeStyle="#e8f2ff";ctx.lineWidth=active?1.6:0.8;ctx.stroke();
+    ctx.fillStyle="#e8f2ff";ctx.font=fontFor(cv,11,"bold"); // label fades with its marker
+    ctx.fillText(String(s.prn),x+rad+2,y+4);ctx.globalAlpha=1;skyPts.push({x,y,r:Math.max(rad,14),s});});}
+function renderDop(st){const d=st.dop,el=$("dopVals");
+  if(!d){el.innerHTML="<p class='err'>"+esc(L(
+    "لا يمكن حساب DOP: تحتاج 4 أقمار مستخدمة على الأقل فوق زاوية الحجب بهندسة غير مفردة. المستخدمة حالياً: "+st.used.length,
+    "DOP cannot be computed: need at least 4 used satellites above the mask with non-singular geometry. Currently used: "+st.used.length))+"</p>";return;}
+  const rows=[["HDOP",d.hdop],["VDOP",d.vdop],["PDOP",d.pdop],["TDOP",d.tdop],["GDOP",d.gdop]];
+  el.innerHTML="<div class='tblwrap'><table><tr><th>"+L("المؤشر","Metric")+"</th><th>"
+    +L("القيمة","Value")+"</th><th>σ = DOP×UERE</th></tr>"
+    +rows.map(r=>"<tr><td><strong>"+r[0]+"</strong></td><td>"+fmt(r[1],3)+"</td><td>"
+      +fmtLen(r[1]*st.uere)+"</td></tr>").join("")+"</table></div>"
+    +"<p class='small'>"+esc(L("أفقي 95% ≈ 1.73·σH = ","Horizontal 95% ≈ 1.73·σH = "))
+    +fmtLen(1.73*d.hdop*st.uere)+" · "+esc(L("عمودي 95% ≈ 1.96·σV = ","Vertical 95% ≈ 1.96·σV = "))
+    +fmtLen(1.96*d.vdop*st.uere)+" · UERE = "+fmt(st.uere,3)+" m · "
+    +esc(L("σH شبيه بـDRMS ‏(1σ) ومعامل 1.73 بفرض محاور متساوية",
+           "σH is DRMS-like (1σ); 1.73 assumes equal axes"))+"</p>";}
+function renderModes(st){const m=MODES[st.mode],a=st.acc;
+  const warns=[];
+  if(st.mode==="RTK"&&(st.base>30||st.age>60))warns.push(L(
+    "تنبيه: خط أساس فوق 30 كم أو عمر تصحيح فوق 60 ثانية يجعل RTK الثابت غير واقعي عادةً — هذا تقدير تعليمي.",
+    "Warning: a baseline over 30 km or correction age over 60 s usually makes RTK Fixed unrealistic — this is an educational estimate."));
+  if(st.base>50)warns.push(L(
+    "خط الأساس الحالي ("+fmt(st.base,1)+" كم) خارج نطاق الرسم (0–50 كم)؛ القيم الرقمية ما تزال محسوبة.",
+    "The current baseline ("+fmt(st.base,1)+" km) is outside the chart range (0–50 km); numeric values are still computed."));
+  $("modeWarn").innerHTML=warns.map(w=>"<span class='err'>"+esc(w)+"</span>").join("<br>");
+  const accTxt=a.h==null
+    ?"<strong>"+esc(L("الدقة التقديرية: — / لا حل (لا DOP)","Estimated accuracy: — / No fix (no DOP)"))+"</strong>"
+    :"<strong>"+esc(L("الدقة الأفقية التقديرية","Estimated horizontal accuracy"))
+      +": "+fmtLen(a.h)+" · "+esc(L("العمودية","vertical"))+": "+fmtLen(a.v)+"</strong>";
+  $("modeInfo").innerHTML="<div class='card'><strong>"+esc(st.mode)+"</strong> — "
+    +esc(lang==="ar"?m.ar:m.en)+"<br><span class='small'>"
+    +esc(L("المواصفة الأساسية","Base spec"))+": "+fmtLen(m.a)
+    +(m.bPpm?" + "+m.bPpm+" ppm × "+fmt(st.base,1)+" km":"")
+    +" = "+fmtLen(a.spec)+" · "+esc(L("حد DOP×ضجيج","DOP×noise term"))+": "
+    +(a.dopTerm==null?"—":fmtLen(a.dopTerm))
+    +" · "+esc(L("تدهور العمر","age term"))+": "+fmtLen(a.ageTerm)
+    +" · "+esc(L("عامل عمودي","vertical factor"))+" ×"+a.vF
+    +"<br>"+accTxt+" "
+    +"<span class='mut'>"+esc(L("(تركيب تربيعي RSS، تقدير 1σ تعليمي — ليس قياس مستقبِل)",
+      "(RSS quadrature, educational 1σ estimate — not a receiver measurement)"))+"</span></span></div>";
+  drawAccChart(st);}
+function drawAccChart(st){const cv=$("accChart"),ctx=cv.getContext("2d");
+  const cols={SPP:"#f87171",DGPS:"#fbbf24",RTKF:"#a78bfa",RTK:"#10d9a3",PPK:"#38bdf8"};
+  animate("acc",p=>{ctx.clearRect(0,0,cv.width,cv.height);axes(ctx,cv.width,cv.height,52);
+    const x0=52,x1=cv.width-92,y0=14,y1=cv.height-44;
+    const logMin=-2.3,logMax=0.7; // 5mm .. 5m
+    const yOf=acc=>y1-(clamp(Math.log10(Math.max(acc,0.004)),logMin,logMax)-logMin)/(logMax-logMin)*(y1-y0);
+    ctx.font=fontFor(cv,11);
+    [[0.01,"1cm"],[0.1,"10cm"],[1,"1m"]].forEach(g=>{const y=yOf(g[0]);
+      ctx.strokeStyle="rgba(125,211,252,.15)";ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+      ctx.fillStyle="#9db4d4";ctx.fillText(g[1],8,y+4);});
+    [0,10,20,30,40,50].forEach(km=>{ctx.fillStyle="#9db4d4";ctx.font=fontFor(cv,11);
+      ctx.fillText(km+"km",x0+(x1-x0)*km/50-12,cv.height-24);});
+    if(!st.dop){ctx.fillStyle="#fca5a5";ctx.font=fontFor(cv,15,"bold");
+      ctx.fillText(L("— / لا حل: لا منحنيات دقة بلا DOP","— / No fix: no accuracy curves without DOP"),x0+10,(y0+y1)/2);
+      return;}
+    const labels=[];
+    Object.keys(MODES).forEach(mode=>{ctx.strokeStyle=cols[mode];ctx.lineWidth=mode===st.mode?3.4:1.8;
+      ctx.beginPath();let clipped=false;
+      for(let km=0;km<=50;km+=1){const acc=modeAccuracy(mode,km,st.age,st.dop.hdop,st.uere).h;
+        if(acc>Math.pow(10,logMax))clipped=true;
+        const x=x0+(x1-x0)*km/50*p,y=yOf(acc);
+        km===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+      ctx.stroke();
+      if(clipped){ctx.fillStyle=cols[mode];ctx.font=fontFor(cv,12,"bold");
+        ctx.fillText("▲",x1-16,y0+12);} // curve exceeds the axis top
+      const accEnd=modeAccuracy(mode,50,st.age,st.dop.hdop,st.uere).h;
+      labels.push({mode,y:yOf(accEnd),col:cols[mode]});});
+    // de-collide end labels (min vertical gap)
+    labels.sort((a,b)=>a.y-b.y);
+    const gap=15*(cv.clientWidth?clamp(cv.width/cv.clientWidth,1,2.2):1);
+    for(let i=1;i<labels.length;i++)
+      if(labels[i].y-labels[i-1].y<gap)labels[i].y=labels[i-1].y+gap;
+    for(let i=labels.length-1;i>0;i--)
+      if(labels[i].y>y1){labels[i].y=y1;
+        if(labels[i-1].y>labels[i].y-gap)labels[i-1].y=labels[i].y-gap;}
+    labels.forEach(l=>{ctx.fillStyle=l.col;ctx.font=fontFor(cv,12,"bold");
+      ctx.fillText(l.mode,x1+8,l.y+4);});
+    // current-baseline marker
+    if(st.base<=50){const bx=x0+(x1-x0)*st.base/50;
+      ctx.strokeStyle="rgba(232,242,255,.55)";ctx.lineWidth=1.4;ctx.setLineDash([5,4]);
+      ctx.beginPath();ctx.moveTo(bx,y0);ctx.lineTo(bx,y1);ctx.stroke();ctx.setLineDash([]);
+      const cur=modeAccuracy(st.mode,st.base,st.age,st.dop.hdop,st.uere).h;
+      ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(bx,yOf(cur),5,0,7);ctx.fill();
+      ctx.strokeStyle=cols[st.mode];ctx.lineWidth=2.4;ctx.stroke();
+      ctx.fillStyle="#e8f2ff";ctx.font=fontFor(cv,11,"bold");
+      const blTxt=fmt(st.base,1)+"km",blW=ctx.measureText(blTxt).width;
+      // near the right edge (e.g. 50 km) put the label LEFT of the marker
+      // line so it cannot collide with the mode end-labels at x1+8
+      const blX=bx+6+blW>x1?Math.max(x0,bx-blW-6):bx+6;
+      ctx.fillText(blTxt,blX,y0+12);}
+    else{ctx.fillStyle="#fca5a5";ctx.font=fontFor(cv,12,"bold");
+      ctx.fillText(L("خط الأساس > 50 كم: خارج نطاق الرسم","Baseline > 50 km: outside chart range"),x0+8,y0+14);}
+  });}
+function coordInputs(){ // validated/clamped values + warnings (fields reflected on change)
+  const warns=[];
+  const latRaw=num("cLat",0),lonRaw=num("cLon",0);
+  const lat=clamp(latRaw,-90,90),lon=normLon(lonRaw),h=clamp(num("cH",0),-500,20000);
+  if(lat!==latRaw)warns.push(L("خط العرض خارج ‎-90..90 — قُصّ إلى "+fmt(lat,4)+"°.",
+    "Latitude outside -90..90 — clamped to "+fmt(lat,4)+"°."));
+  if(Math.abs(lon-lonRaw)>1e-9)warns.push(L("طُبّع خط الطول إلى "+fmt(lon,4)+"° (النطاق ‎-180..180).",
+    "Longitude normalized to "+fmt(lon,4)+"° (range -180..180)."));
+  const pt=(la,lo,hh,name)=>{const laR=num(la,0),loR=num(lo,0);
+    const o={lat:clamp(laR,-90,90),lon:normLon(loR),h:clamp(num(hh,0),-500,20000)};
+    if(o.lat!==laR)warns.push(name+": "+L("العرض قُصّ إلى ","latitude clamped to ")+fmt(o.lat,4)+"°.");
+    if(Math.abs(o.lon-loR)>1e-9)warns.push(name+": "+L("طُبّع الطول إلى ","longitude normalized to ")+fmt(o.lon,4)+"°.");
+    return o;};
+  const base=pt("baseLat","baseLon","baseH",L("القاعدة","Base"));
+  const rover=pt("roverLat","roverLon","roverH",L("المتنقل","Rover"));
+  if(lat<-80||lat>84)warns.push(L(
+    "تحذير: UTM صالح رسمياً بين ‎-80° و84° فقط — النتيجة خارج هذا النطاق تقريبية/غير رسمية.",
+    "Warning: UTM is officially valid only between -80° and 84° — this result is outside that band."));
+  return {lat,lon,h,base,rover,warns};}
+function renderCoords(){const ci=coordInputs();
+  const {lat,lon,h,base,rover}=ci;
+  $("coordWarn").innerHTML=ci.warns.map(w=>"<span class='err'>"+esc(w)+"</span>").join("<br>");
+  const e=llhToEcef(lat,lon,h),back=ecefToLlh(e.x,e.y,e.z),u=utm(lat,lon);
+  const enu=ecefToEnu(llhToEcef(rover.lat,rover.lon,rover.h),base);
+  const hv=haversine(base.lat,base.lon,rover.lat,rover.lon);
+  const row=(k,v)=>"<tr><td style='text-align:start'><strong>"+esc(k)+"</strong></td><td dir='ltr'>"+esc(v)+"</td></tr>";
+  $("coordOut").innerHTML="<div class='tblwrap'><table>"
+    +row("DMS",toDMS(lat,true)+" , "+toDMS(lon,false))
+    +row("ECEF X/Y/Z (m)",fmt(e.x,3)+" / "+fmt(e.y,3)+" / "+fmt(e.z,3))
+    +row(L("العكس ECEF→LLH (تحقق)","Inverse ECEF→LLH (check)"),
+      fmt(back.lat,8)+"°, "+fmt(back.lon,8)+"°, "+fmt(back.h,3)+" m")
+    +row("UTM",L("منطقة","Zone")+" "+u.zone+u.hemi+" · E "+fmt(u.easting,2)+" m · N "+fmt(u.northing,2)
+      +" m ("+L("خط طول مركزي","central meridian")+" "+u.lon0+"°)")
+    +row(L("المتنقل ENU نسبة للقاعدة (م)","Rover ENU rel. base (m)"),
+      "E "+fmt(enu.e,3)+" · N "+fmt(enu.n,3)+" · U "+fmt(enu.u,3))
+    +row(L("مسافة Haversine قاعدة–متنقل","Haversine base–rover distance"),
+      fmt(hv.dist,2)+" m · "+L("اتجاه ابتدائي","initial bearing")+" "+fmt(hv.bearing,2)+"°")
+    +"</table></div><p class='mut small'>"+esc(L(
+      "UTM بسلسلة Mercator مستعرضة (Snyder)، دقة ~مم داخل المنطقة، بلا استثناءات النرويج/سفالبارد؛ Haversine على كرة R=6371008.8م (تقريب).",
+      "UTM via transverse-Mercator series (Snyder), ~mm accuracy inside the zone, without Norway/Svalbard exceptions; Haversine on a sphere R=6371008.8 m (approximation)."))+"</p>";}
+function errInputsRaw(){return {tec:num("tecInput",20),el:num("errElInput",35),
+  press:num("pressInput",1013),temp:num("tempInput",25),rh:num("rhInput",40),
+  rxNoise:num("rxNoiseInput",0.3),orbit:num("orbitInput",0.8)};}
+function renderError(){const r=errorBudget(errInputsRaw()),o=r.inputs,p=r.parts;
+  $("uereInput").value=p.uere.toFixed(3);
+  const row=(k,v,note)=>"<tr><td style='text-align:start'>"+esc(k)+"</td><td>"+fmt(v,3)
+    +" m</td><td class='mut small'>"+esc(note||"")+"</td></tr>";
+  $("errOut").innerHTML="<div class='tblwrap'><table><tr><th>"+L("المصدر","Source")+"</th><th>"
+    +L("الباقي","Residual")+"</th><th></th></tr>"
+    +row(L("أيونوسفير (بعد نموذج 50%)","Ionosphere (50% post-model)"),p.ionoRes,
+      L("خام مائل","raw slant")+" "+fmt(p.ionoRaw,2)+" m · TEC "+o.tec+" · ×"+fmt(r.iono.mapping,2))
+    +row(L("تروبوسفير Saastamoinen (بعد نموذج 10%)","Troposphere Saastamoinen (10% post-model)"),
+      p.tropoRes,L("سمتي","zenith")+" "+fmt(r.tropo.zenith,3)+" m · "+L("مائل","slant")+" "+fmt(p.tropoRaw,2)+" m")
+    +row(L("مسار متعدد","Multipath"),p.multipath,"0.4·exp(−el/25)+0.02")
+    +row(L("ضجيج المستقبِل","Receiver noise"),p.rxNoise,"")
+    +row(L("ساعة/مدار القمر","Sat clock/orbit"),p.orbit,"")
+    +"<tr><td style='text-align:start'><strong>UERE (RSS)</strong></td><td><strong>"
+    +fmt(p.uere,3)+" m</strong></td><td class='mut small'>√Σ(residual²)</td></tr></table></div>"
+    +"<div class='eq'>I=40.3·TEC/f² · T=0.002277·sec(z)[P+(1255/Tk+0.05)e−tan²z]</div>";
+  const cv=$("errChart"),ctx=cv.getContext("2d");
+  const vals=[[L("أيونو","Iono"),p.ionoRes,"#f87171"],[L("تروبو","Tropo"),p.tropoRes,"#38bdf8"],
+    [L("متعدد","Mpath"),p.multipath,"#fbbf24"],[L("مستقبِل","Rx"),p.rxNoise,"#10d9a3"],
+    [L("مدار","Orbit"),p.orbit,"#a78bfa"]];
+  animate("err",pr=>{ctx.clearRect(0,0,cv.width,cv.height);axes(ctx,cv.width,cv.height,44);
+    const max=Math.max.apply(null,vals.map(v=>v[1]))*1.2||1,bw=(cv.width-70)/vals.length;
+    vals.forEach((v,i)=>{const h=(cv.height-70)*(v[1]/max)*pr,x=54+i*bw;
+      ctx.fillStyle=v[2];rr(ctx,x,cv.height-44-h,bw*0.62,h,6);ctx.fill();
+      ctx.fillStyle="#e8f2ff";ctx.font=fontFor(cv,12,"bold");
+      ctx.fillText(v[1].toFixed(2),x,cv.height-52-h);
+      ctx.fillStyle="#9db4d4";ctx.font=fontFor(cv,12);ctx.fillText(v[0],x,cv.height-24);});});
+  return r;}
+function renderMultipath(){const h=clamp(num("mpH",1.5),0,100),el=clamp(num("mpEl",20),0,90);
+  const excess=2*h*Math.sin(el*D2R),risk=multipathRisk(el,h);
+  const bands=[["L1",1575.42],["L2",1227.60],["L5",1176.45]];
+  const riskTxt=risk.level==="high"?L("عالية","High"):risk.level==="medium"?L("متوسطة","Medium"):L("منخفضة","Low");
+  const col=risk.level==="high"?"#ef4444":risk.level==="medium"?"#fbbf24":"#10d9a3";
+  $("mpOut").innerHTML="<div class='grid g3'>"
+    +"<div class='card'><div class='lbl'>"+L("طول المسار الزائد Δ=2h·sin(el)","Excess path Δ=2h·sin(el)")
+    +"</div><div class='kpi'>"+fmt(excess,3)+" m</div></div>"
+    +bands.map(b=>{const lam=C_LIGHT/(b[1]*1e6);
+      return "<div class='card'><div class='lbl'>"+b[0]+" · "+b[1]+" MHz · λ="
+        +fmt(lam*100,2)+" cm</div><div class='kpi'>"+fmt(excess/lam,2)
+        +" <small>"+L("دورة طور","cycles")+"</small></div></div>";}).join("")
+    +"</div><p style='margin-top:12px'><strong>"+L("مؤشر المخاطر النوعي","Qualitative risk gauge")
+    +": "+riskTxt+" ("+Math.round(risk.score*100)+"%)</strong></p>"
+    +"<div class='gauge'><div style='width:"+Math.round(risk.score*100)+"%;background:"+col+"'></div></div>"
+    +"<p class='mut small'>"+esc(L("نموذج انعكاس أرضي واحد مبسّط وموسوم — ليس قياساً. Δ=2h·sin(el) يكبر مع الارتفاع، لكن خطر الانعكاس يقلّ عند الارتفاعات العالية لأن المنعكس يضعف.",
+      "Labeled simplified single ground-reflector model — not a measurement. Δ=2h·sin(el) grows with elevation, while reflection risk falls at high elevations as the reflected signal weakens."))+"</p>";
+  const cv=$("mpChart"),ctx=cv.getContext("2d");
+  animate("mp",pr=>{ctx.clearRect(0,0,cv.width,cv.height);axes(ctx,cv.width,cv.height,52);
+    const x0=52,x1=cv.width-16,y0=14,y1=cv.height-44,maxD=Math.max(2*h,0.1);
+    ctx.strokeStyle="#fbbf24";ctx.lineWidth=3;ctx.beginPath();
+    for(let e=0;e<=90;e+=2){const x=x0+(x1-x0)*(e/90)*pr;
+      const y=y1-(2*h*Math.sin(e*D2R)/maxD)*(y1-y0);
+      e===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();
+    const mx=x0+(x1-x0)*(el/90),my=y1-(excess/maxD)*(y1-y0);
+    ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(mx,my,6,0,7);ctx.fill();
+    ctx.fillStyle="#9db4d4";ctx.font=fontFor(cv,12);
+    [0,30,60,90].forEach(e=>ctx.fillText(e+"°",x0+(x1-x0)*e/90-8,cv.height-24));
+    ctx.fillText("Δ (m) max "+fmt(maxD,2),x0+4,24);});}
+function sppInputs(){return {lat:clamp(num("sppLat",33.3152),-89,89),
+  lon:normLon(num("sppLon",44.3661)),h:clamp(num("sppH",34),-500,20000),
+  noise:clamp(num("sppNoise",1.5),0,30),clockBias:num("sppClock",1200),
+  seed:Math.round(num("sppSeed",42))};}
+function renderSPP(){if(!lastSPP)return;
+  const {opts,r,used}=lastSPP;
+  if(!r.ok){$("sppOut").innerHTML="<p class='err'>"+esc(L("هندسة مفردة — غيّر الأقمار.",
+    "Singular geometry — change the satellites."))+"</p>";return;}
+  const warns=[];
+  if(!r.converged)warns.push(L(
+    "تحذير: لم يتقارب الحلّال (خطوة أخيرة ≥ 1e-6 م بعد "+r.iters.length+" تكراراً) — النتيجة أدناه ليست حلاً صالحاً.",
+    "Warning: the solver did not converge (final step ≥ 1e-6 m after "+r.iters.length+" iterations) — the result below is not a valid fix."));
+  if(used.length===4)warns.push(L(
+    "ملاحظة: 4 أقمار فقط = صفر فائض (redundancy) — البواقي صفر تقريباً بحكم البناء ولا تعني جودة الحل.",
+    "Note: exactly 4 satellites = zero redundancy — residuals are ~zero by construction and say nothing about solution quality."));
+  $("sppOut").innerHTML=warns.map(w=>"<p class='err'>"+esc(w)+"</p>").join("")
+    +"<div class='grid g4'>"
+    +"<div class='card'><div class='lbl'>"+L("الخطأ الأفقي مقابل الحقيقة","Horizontal error vs truth")
+    +"</div><div class='kpi'>"+fmtLen(r.errH)+"</div></div>"
+    +"<div class='card'><div class='lbl'>"+L("الخطأ ثلاثي الأبعاد","3D error")
+    +"</div><div class='kpi'>"+fmtLen(r.err3d)+"</div></div>"
+    +"<div class='card'><div class='lbl'>"+L("انحراف الساعة المقدّر","Estimated clock bias")
+    +"</div><div class='kpi'>"+fmt(r.clock,2)+" m</div><div class='small mut'>"
+    +L("الحقيقي","true")+" "+fmt(opts.clockBias,2)+" m</div></div>"
+    +"<div class='card'><div class='lbl'>RMS "+L("البواقي","residuals")
+    +"</div><div class='kpi'>"+fmt(r.rmsRes,3)+" m</div><div class='small mut'>σ="
+    +fmt(opts.noise,2)+" m · seed "+opts.seed+" · "
+    +(r.converged?L("تقارب ✓","converged ✓"):L("لا تقارب ✗","not converged ✗"))+"</div></div></div>"
+    +"<p class='small'>"+esc(L("الموقع المقدّر","Estimated position"))+": <span dir='ltr'>"
+    +fmt(r.llh.lat,7)+"°, "+fmt(r.llh.lon,7)+"°, "+fmt(r.llh.h,2)+" m</span> · ENU "
+    +fmt(r.enu.e,3)+"/"+fmt(r.enu.n,3)+"/"+fmt(r.enu.u,3)+" m</p>"
+    +"<div class='grid g2'><div><strong>"+L("التكرارات","Iterations")+"</strong>"
+    +"<div class='tblwrap'><table><tr><th>#</th><th>"+L("خطوة شاملة الساعة (م)","Step incl. clock (m)")+"</th><th>"
+    +L("الساعة (م)","Clock (m)")+"</th></tr>"
+    +r.iters.map(i=>"<tr><td>"+i.it+"</td><td>"+i.step.toExponential(2)+"</td><td>"
+      +fmt(i.clock,3)+"</td></tr>").join("")+"</table></div></div>"
+    +"<div><strong>"+L("البواقي لكل قمر","Residual per satellite")+"</strong>"
+    +"<div class='tblwrap'><table><tr><th>"+L("القمر","Satellite")+"</th><th>"
+    +L("الباقي (م)","Residual (m)")+"</th></tr>"
+    +used.map((s,i)=>"<tr><td>"+esc(s.constellation)+" "+esc(s.prn)+"</td><td>"
+      +fmt(r.residuals[i],3)+"</td></tr>").join("")+"</table></div></div></div>"
+    +"<p class='mut small'>"+esc(L("عيّنة اصطناعية / Synthetic sample — مدى ثابت ~20,200 كم، بلا دوران أرض أو مدارات حقيقية.",
+      "Synthetic sample / عيّنة اصطناعية — fixed ~20,200 km range, no Earth rotation or real orbits."))+"</p>";}
+function runSPP(){const used=usedSats();
+  if(used.length<4){$("sppOut").innerHTML="<p class='err'>"+esc(L(
+    "تحتاج 4 أقمار مستخدمة فوق الحجب على الأقل. الحالية: "+used.length,
+    "Need at least 4 used satellites above the mask. Current: "+used.length))+"</p>";return;}
+  const opts=Object.assign(sppInputs(),{sats:used});
+  const r=solveSPP(opts);
+  lastSPP={opts:{lat:opts.lat,lon:opts.lon,h:opts.h,noise:opts.noise,
+    clockBias:opts.clockBias,seed:opts.seed},r,used:JSON.parse(JSON.stringify(used))};
+  if(r.ok)logEvent("شُغّل حلّال SPP: خطأ أفقي "+fmt(r.errH,3)+" م"+(r.converged?"":" (بلا تقارب)"),
+           "Ran SPP solver: horizontal error "+fmt(r.errH,3)+" m"+(r.converged?"":" (not converged)"));
+  renderSPP();}
+function renderNMEA(opts){opts=opts||{};
+  const recs=parseNMEA($("nmeaText").value);lastNMEA=recs;
+  if(!recs.length){$("nmeaOut").innerHTML="<p class='err'>"+esc(L(
+    "لا جمل للتحليل — الصق جمل NMEA أو جرّب العيّنة الاصطناعية.",
+    "No sentences to parse — paste NMEA sentences or try the synthetic sample."))+"</p>";return recs;}
+  const valid=recs.filter(r=>r.valid).length;
+  if(opts.log!==false)logEvent("حُلّلت "+recs.length+" جملة NMEA ("+valid+" صحيحة المجموع)",
+           "Parsed "+recs.length+" NMEA sentences ("+valid+" checksum-valid)");
+  $("nmeaOut").innerHTML="<p><strong>"+valid+"/"+recs.length+"</strong> "
+    +esc(L("جملة بمجموع XOR صحيح","sentences with valid XOR checksum"))+"</p>"
+    +(recs.truncated?"<p class='err'>"+esc(L(
+      "تنبيه: تجاوز الإدخال حد 1000 جملة — حُلّلت أول 1000 من "+recs.totalLines+" فقط.",
+      "Warning: input exceeded the 1000-sentence cap — only the first 1000 of "+recs.totalLines+" were parsed."))+"</p>":"")
+    +recs.map(r=>{let detail="";
+      const p=r.parsed||{};
+      if(r.type==="GGA")detail=L("جودة الحل","fix quality")+" "+(p.fixQuality==null?"—":p.fixQuality)
+        +" · "+L("أقمار","sats")+" "+(p.satellites==null?"—":p.satellites)
+        +" · HDOP "+(p.hdop==null?"—":p.hdop)+" · "+L("ارتفاع","alt")+" "+(p.altitudeM==null?"—":p.altitudeM+" m")
+        +" · <span dir='ltr'>"+(p.lat==null?"—":fmt(p.lat,6))+", "+(p.lon==null?"—":fmt(p.lon,6))+"</span>";
+      else if(r.type==="GSA")detail=L("نوع الحل","fix type")+" "+(p.fixType==null?"—":p.fixType)
+        +" · PDOP "+(p.pdop==null?"—":p.pdop)+" HDOP "+(p.hdop==null?"—":p.hdop)
+        +" VDOP "+(p.vdop==null?"—":p.vdop)+" · PRN: "+esc((p.usedPrns||[]).join(", "));
+      else if(r.type==="GSV")detail=L("في الرؤية","in view")+" "+(p.satsInView==null?"—":p.satsInView)
+        +"<div class='tblwrap'><table><tr><th>PRN</th><th>El°</th><th>Az°</th><th>SNR</th></tr>"
+        +(p.satellites||[]).map(s=>"<tr><td>"+esc(s.prn)+(s.truncated?" <span class='tag warn'>"
+          +esc(L("مبتور","truncated"))+"</span>":"")+"</td><td>"+(s.el==null?"—":s.el)
+          +"</td><td>"+(s.az==null?"—":s.az)+"</td><td>"+(s.snr==null?"—":s.snr)+"</td></tr>").join("")
+        +"</table></div>";
+      else if(r.type==="RMC")detail=L("الحالة","status")+" "+esc(p.status||"—")
+        +" · <span dir='ltr'>"+(p.lat==null?"—":fmt(p.lat,6))+", "+(p.lon==null?"—":fmt(p.lon,6))+"</span>"
+        +" · "+L("سرعة","speed")+" "+(p.speedKmh==null?"—":fmt(p.speedKmh,2)+" km/h")
+        +" · "+L("مسار","course")+" "+(p.courseDeg==null?"—":p.courseDeg+"°");
+      else if(r.type==="VTG")detail=L("مسار حقيقي","true course")+" "+(p.courseTrue==null?"—":p.courseTrue+"°")
+        +" · "+L("سرعة","speed")+" "+(p.speedKmh==null?"—":p.speedKmh+" km/h");
+      else if(r.error==="empty-body")detail=L("جسم فارغ — جملة غير صالحة.","Empty body — invalid sentence.");
+      else if(r.error)detail=L("صيغة غير صالحة — المتوقع $...*hh","Invalid format — expected $...*hh");
+      else detail=L("نوع غير مدعوم هنا؛ الحقول","Unsupported type here; fields")+": "+esc((r.fields||[]).join(", "));
+      if(r.invalidFields&&r.invalidFields.length)detail+=" <span class='err'>"
+        +esc(L("إحداثيات غير صالحة: ","Invalid coordinates: ")+r.invalidFields.join(", "))+"</span>";
+      if(!r.valid&&!r.error)detail+=" <span class='err'>"+esc(L(
+        "مجموع XOR خاطئ — الحقول أعلاه غير موثوقة.",
+        "Bad XOR checksum — the fields above are untrusted."))+"</span>";
+      return "<div class='card' style='margin-bottom:10px'><span class='tag "
+        +(r.valid?"ok":"bad")+"'>"+(r.valid?"✓ XOR":"✗ XOR")+"</span> <strong>"
+        +esc(r.talker||"")+esc(r.type||"")+"</strong> "
+        +(r.calc?"<span class='mut small'>"+L("محسوب","calc")+" "+esc(r.calc)
+          +" / "+L("مُعطى","given")+" "+esc(r.given)+"</span>":"")
+        +"<div class='small' dir='ltr' style='text-align:start;word-break:break-all'>"
+        +esc(r.raw)+"</div><div class='small'>"+detail+"</div></div>";}).join("");
+  return recs;}
+function nmeaSample(){const bodies=[
+  "GPGGA,123519,3318.912,N,04421.966,E,1,12,0.9,34.0,M,0.0,M,,",
+  "GPGSA,A,3,05,12,18,25,31,,,,,,,,1.8,0.9,1.5",
+  "GPGSV,2,1,08,05,68,042,47,12,52,140,44,18,38,255,41,25,24,318,38",
+  "GPRMC,123519,A,3318.912,N,04421.966,E,0.5,90.0,231226,,,A",
+  "GPVTG,90.0,T,,M,0.5,N,0.9,K,A"];
+  return bodies.map(b=>"$"+b+"*"+nmeaChecksum(b)).join("\n");}
+
+function summaryText(){const st=currentState(),d=st.dop,ar=lang==="ar";
+  const ci=coordInputs(),eb=errorBudget(errInputsRaw());
+  const mpTxt=st.mp.level==="na"?(ar?"غير متاحة (لا أقمار مستخدمة)":"N/A (no used satellites)")
+    :ar?({high:"عالية",medium:"متوسطة",low:"منخفضة"})[st.mp.level]:st.mp.level;
+  const sppTxt=lastSPP&&lastSPP.r.ok
+    ?(ar?"SPP: خطأ أفقي ":"SPP: horizontal error ")+fmtLen(lastSPP.r.errH)
+      +(ar?"، ساعة ":" , clock ")+fmt(lastSPP.r.clock,2)+" m"
+      +(lastSPP.r.converged?(ar?"، متقارب":" , converged"):(ar?"، غير متقارب":" , NOT converged"))+"\n"
+    :(ar?"SPP: لم يُشغَّل بعد\n":"SPP: not run yet\n");
+  const nmeaNow=parseNMEA($("nmeaText").value);
+  const nmeaValid=nmeaNow.filter(r=>r.valid).length;
+  return (ar?"LAB 02 — مختبر أبحاث دقة GNSS\n":"LAB 02 — GNSS Precision Research Lab\n")
+   +(ar?"المطور مرتضى / Developer Mortada\n":"Developer Mortada / المطور مرتضى\n")
+   +(ar?"الوقت: ":"Timestamp: ")+new Date().toISOString()+"\n"
+   +(dataSource==="user"
+     ?(ar?"البيانات: بيانات المستخدم\n":"Data: user data\n")
+     :(ar?"البيانات: عيّنة اصطناعية موسومة\n":"Data: labeled synthetic sample\n"))
+   +(ar?"الأقمار المستخدمة/الكل: ":"Satellites used/total: ")+st.used.length+"/"+sats.length
+   +(ar?" (حجب ":" (mask ")+mask+"°)\n"
+   +(ar?"الكوكبات: ":"Constellations: ")+st.consts.join(", ")+"\n"
+   +(d?"HDOP "+fmt(d.hdop,3)+" VDOP "+fmt(d.vdop,3)+" PDOP "+fmt(d.pdop,3)
+      +" TDOP "+fmt(d.tdop,3)+" GDOP "+fmt(d.gdop,3)+"\n"
+     :(ar?"DOP: — / لا حل\n":"DOP: — / No fix\n"))
+   +"UERE: "+fmt(st.uere,3)+" m · "+(ar?"الوضع: ":"Mode: ")+st.mode
+   +" · "+(ar?"خط الأساس: ":"Baseline: ")+fmt(st.base,1)+" km"
+   +" · "+(ar?"عمر التصحيح: ":"Correction age: ")+fmt(st.age,0)+" s\n"
+   +(ar?"الدقة التقديرية H/V: ":"Estimated accuracy H/V: ")
+   +(st.acc.h==null?(ar?"— / لا حل":"— / No fix"):fmtLen(st.acc.h)+" / "+fmtLen(st.acc.v))
+   +(ar?" (نموذج تعليمي 1σ)\n":" (educational 1σ model)\n")
+   +(ar?"درجة الجودة: ":"Quality score: ")+st.qual+"/100 · "
+   +(ar?"مخاطر المسار المتعدد: ":"Multipath risk: ")+mpTxt+"\n"
+   +sppTxt
+   +"NMEA: "+nmeaValid+"/"+nmeaNow.length+(ar?" جملة بمجموع صحيح":" checksum-valid sentences")
+   +" · truncated: "+!!nmeaNow.truncated+", totalLines: "+nmeaNow.totalLines
+   +", cap: "+nmeaNow.cap+"\n"
+   +(ar?"الإحداثيات: ":"Coordinates: ")+fmt(ci.lat,6)+", "+fmt(ci.lon,6)+", "+fmt(ci.h,1)+" m"
+   +" · UTM "+utm(ci.lat,ci.lon).zone+utm(ci.lat,ci.lon).hemi+" E"+fmt(utm(ci.lat,ci.lon).easting,2)
+   +" N"+fmt(utm(ci.lat,ci.lon).northing,2)+"\n"
+   +(ar?"ميزانية الأخطاء: أيونو باقي ":"Error budget: iono residual ")+fmt(eb.parts.ionoRes,3)
+   +" m · "+(ar?"تروبو باقي ":"tropo residual ")+fmt(eb.parts.tropoRes,3)
+   +" m · UERE "+fmt(eb.parts.uere,3)+" m\n"
+   +(ar?"المعاينة: ":"Preview: ")+"https://murtaza-omr.github.io/lab-gnss-precision/\n"
+   +(ar?"المنصة الموحدة: ":"Unified platform: ")+"https://murtaza-omr.github.io/murtaza-engineering-labs/\n"
+   +(ar?"التواصل: إنستغرام @hd34 · ":"Contact: Instagram @hd34 · ")+"+17633422732 · +447576061496\n";}
+function importCSV(text){const rows=parseCSV(text);
+  const dataRows=rows.filter(r=>r.length&&!String(r[0]).trim().startsWith("#"));
+  if(!dataRows.length){satError(L("لا صفوف في CSV.","No rows in the CSV."));return;}
+  const header=dataRows[0].join(",").toLowerCase().includes("constellation")?1:0;
+  if(dataRows.length-header>500){satError(L(
+    "تجاوز حد 500 صف — قسّم الملف.","Over the 500-row limit — split the file."));return;}
+  const {sats:out,errors}=parseSatRows(rows);
+  if(!out.length){$("satMsg").innerHTML="<span class='err'>"+esc(L(
+    "لا صفوف صالحة ("+errors.length+" خطأ). ",
+    "No valid rows ("+errors.length+" errors). "))
+    +esc(errors.slice(0,5).join(" · "))+"</span>";return;}
+  sats=out;markUserData();
+  logEvent("استُورد "+out.length+" قمراً من CSV (استبدل الجدول)",
+           "Imported "+out.length+" satellites from CSV (replaced table)");
+  $("satMsg").innerHTML="<span class='good'>"+esc(L(
+    "استُورد "+out.length+" قمراً (استُبدل الجدول الحالي).",
+    "Imported "+out.length+" satellites (current table replaced)."))+"</span>"
+    +(errors.length?" <span class='err'>"+esc(L(
+      "أخطاء ("+errors.length+" إجمالاً): ","Errors ("+errors.length+" total): "))
+      +esc(errors.slice(0,6).join(" · "))
+      +(errors.length>6?" …":"")+"</span>":"");
+  renderAll();}
+function satsCSV(){return "# LAB 02 GNSS satellites; provenance: "
+  +(dataSource==="user"?"user-data":"synthetic-sample")
+  +"; exportedAt: "+new Date().toISOString()+"; Developer Mortada\n"
+  +"constellation,prn,az,el,snr,used\n"
+  +sats.map(s=>[s.constellation,s.prn,s.az,s.el,s.snr,s.used].join(",")).join("\n")+"\n";}
+/* ===== Sabouna AI assistant ===== */
+function sabAdd(text,who){const d=document.createElement("div");
+  d.className="bub "+who;d.textContent=text;$("sabMsgs").appendChild(d);
+  while($("sabMsgs").children.length>60)$("sabMsgs").firstChild.remove();
+  $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+function sabSuggestions(){const qs=lang==="ar"
+  ?["شنو الـDOP الحالي؟","شنو الدقة التقديرية؟","كم قمر مستخدم؟","شلون أستخدم حلّال SPP؟","شنو الفرق بين RTK وPPK؟","شلون أستورد CSV؟"]
+  :["What is the current DOP?","What is the estimated accuracy?","How many satellites are used?","How do I use the SPP solver?","RTK vs PPK difference?","How do I import CSV?"];
+  $("sabSugg").innerHTML="";
+  qs.forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;
+    b.addEventListener("click",()=>sabAsk(q));$("sabSugg").appendChild(b);});
+  $("sabInput").placeholder=lang==="ar"?"اسأل صابونة عن المختبر…":"Ask Sabouna about the lab…";}
+function sabLocal(q){const st=currentState(),d=st.dop,s=q.toLowerCase();
+  // English: whole-token matching so "model" != mode and "show" != how.
+  const tokens=new Set(s.split(/[^a-z0-9]+/).filter(Boolean));
+  const hasEn=(...ws)=>ws.some(w=>w.includes(" ")?s.includes(w):tokens.has(w));
+  const hasAr=(...ws)=>ws.some(w=>s.includes(w));
+  const mpTxt=st.mp.level==="na"?L("غير متاحة (لا أقمار مستخدمة)","N/A (no used satellites)")
+    :L({high:"عالية",medium:"متوسطة",low:"منخفضة"}[st.mp.level],st.mp.level);
+  if(hasEn("skyplot","sky")||hasAr("مخطط السماء","السماء"))return L(
+    "مخطط السماء بقسم ٢: المركز سمت الرأس (90°) والحافة الأفق (0°)؛ الحجم حسب SNR والباهت غير مستخدم/تحت الحجب. عندك "+st.used.length+" قمراً مستخدماً فوق حجب "+mask+"°. انقر أي قمر لتعريفه.",
+    "The skyplot is section 2: centre is zenith (90°), edge is the horizon (0°); size follows SNR and faded markers are unused/below mask. You have "+st.used.length+" used satellites above the "+mask+"° mask. Click any satellite to identify it.");
+  if(hasEn("utm","ecef","coordinates","coordinate","dms","enu")||hasAr("إحداثيات","احداثيات"))
+    {const ci=coordInputs(),u=utm(ci.lat,ci.lon),e=llhToEcef(ci.lat,ci.lon,ci.h);
+     return L("قسم ٧ يحوّل WGS84 بين LLH وECEF وENU وUTM وDMS. النقطة الحالية "+fmt(ci.lat,6)+"°، "+fmt(ci.lon,6)+"° = UTM منطقة "+u.zone+u.hemi+" ‏E "+fmt(u.easting,2)+" N "+fmt(u.northing,2)+"، وECEF ‏("+fmt(e.x,1)+", "+fmt(e.y,1)+", "+fmt(e.z,1)+"). UTM بلا استثناءات النرويج/سفالبارد وصالح رسمياً ‎-80..84°.",
+       "Section 7 converts WGS84 between LLH, ECEF, ENU, UTM and DMS. Current point "+fmt(ci.lat,6)+"°, "+fmt(ci.lon,6)+"° = UTM zone "+u.zone+u.hemi+" E "+fmt(u.easting,2)+" N "+fmt(u.northing,2)+", ECEF ("+fmt(e.x,1)+", "+fmt(e.y,1)+", "+fmt(e.z,1)+"). UTM has no Norway/Svalbard exceptions and is officially valid -80..84°.");}
+  if(hasEn("uere","ionosphere","iono","troposphere","tropo","tec","saastamoinen","error budget")
+     ||hasAr("ميزانية الأخطاء","أيونوسفير","تروبوسفير"))
+    {const eb=errorBudget(errInputsRaw());
+     return L("ميزانية الأخطاء بقسم ٨: UERE الحالي "+fmt(st.uere,3)+" م (RSS بواقي: أيونو "+fmt(eb.parts.ionoRes,3)+" م بعد نموذج 50%، تروبو Saastamoinen "+fmt(eb.parts.tropoRes,3)+" م بعد 10%، مسار متعدد "+fmt(eb.parts.multipath,3)+" م، مستقبِل "+fmt(eb.parts.rxNoise,3)+" م، مدار "+fmt(eb.parts.orbit,3)+" م). UERE للقراءة فقط ويُغذّى من هناك.",
+       "The error budget is section 8: current UERE is "+fmt(st.uere,3)+" m (RSS of residuals: ionosphere "+fmt(eb.parts.ionoRes,3)+" m after a 50% model, Saastamoinen troposphere "+fmt(eb.parts.tropoRes,3)+" m after 10%, multipath "+fmt(eb.parts.multipath,3)+" m, receiver "+fmt(eb.parts.rxNoise,3)+" m, orbit "+fmt(eb.parts.orbit,3)+" m). UERE is read-only and fed from there.");}
+  if(hasEn("references","reference","limits","limit","limitations","limitation","model limits")
+     ||hasAr("مراجع","حدود النموذج"))return L(
+    "المعادلات والمراجع وحدود النموذج بقسم ١١: بيانات البداية عيّنة اصطناعية، دقة الأوضاع تقدير تعليمي 1σ، SPP بمدى ثابت ~20,200 كم، والمسار المتعدد انعكاس واحد مبسّط. المراجع: Kaplan & Hegarty، Misra & Enge، NMEA 0183، Saastamoinen، WGS 84، Snyder.",
+    "Equations, references and model limits are in section 11: starting data is a synthetic sample, mode accuracy is an educational 1σ estimate, SPP uses a fixed ~20,200 km range, and multipath is a single-reflector simplification. References: Kaplan & Hegarty, Misra & Enge, NMEA 0183, Saastamoinen, WGS 84, Snyder.");
+  if(hasEn("dop","hdop","vdop","pdop","gdop","geometry")||hasAr("هندسة"))return d?L(
+    "الـDOP الحالي من الهندسة الحقيقية: HDOP "+fmt(d.hdop,2)+"، VDOP "+fmt(d.vdop,2)
+    +"، PDOP "+fmt(d.pdop,2)+"، GDOP "+fmt(d.gdop,2)+" من "+st.used.length
+    +" قمراً مستخدماً فوق حجب "+mask+"°. كلما صغُر كان أفضل؛ جرّب تخفيض الحجب أو إضافة أقمار.",
+    "Current DOP from the real geometry: HDOP "+fmt(d.hdop,2)+", VDOP "+fmt(d.vdop,2)
+    +", PDOP "+fmt(d.pdop,2)+", GDOP "+fmt(d.gdop,2)+" from "+st.used.length
+    +" used satellites above a "+mask+"° mask. Lower is better; try lowering the mask or adding satellites.")
+    :L("لا حل DOP حالياً — تحتاج 4 أقمار مستخدمة فوق الحجب على الأقل. المستخدمة الآن: "+st.used.length,
+       "No DOP solution right now — need at least 4 used satellites above the mask. Currently used: "+st.used.length);
+  if(hasEn("accuracy","rtk","ppk","dgps","mode","modes","baseline","baselines")||hasAr("دقة","خط الأساس"))
+    return st.acc.h==null?L(
+      "الدقة التقديرية: — / لا حل حالياً لأنه لا يوجد حل DOP (<4 أقمار مستخدمة فوق الحجب). فعّل أقماراً أكثر أو خفّض الحجب.",
+      "Estimated accuracy: — / No fix right now because there is no DOP solution (<4 used satellites above the mask). Enable more satellites or lower the mask.")
+    :L("الدقة التقديرية بوضع "+st.mode+" وخط أساس "+fmt(st.base,1)+" كم: أفقي "+fmtLen(st.acc.h)
+    +" وعمودي "+fmtLen(st.acc.v)+" (نموذج تعليمي 1σ: مواصفة + DOP×ضجيج + تدهور عمر، بتركيب تربيعي). RTK الثابت ~8مم+1ppm، وPPK مشابه لكن بمعالجة لاحقة بلا رابط تصحيح لحظي.",
+    "Estimated accuracy in "+st.mode+" mode at "+fmt(st.base,1)+" km baseline: horizontal "
+    +fmtLen(st.acc.h)+", vertical "+fmtLen(st.acc.v)+" (educational 1σ model: spec + DOP×noise + age term, RSS). RTK Fixed is ~8mm+1ppm; PPK is similar but post-processed with no live correction link.");
+  if(hasEn("spp","solver","least squares")||hasAr("مربعات","حلّال","حلال"))return L(
+    "حلّال SPP بقسم ٥: حدّد الموقع الحقيقي وضجيج شبه المسافة وانحراف الساعة والبذرة ثم «شغّل الحلّال». يولّد أشباه مسافات اصطناعية موسومة من الأقمار المستخدمة ويحل Gauss-Newton عن الموقع والساعة، ويعرض التكرارات والبواقي والخطأ مقابل الحقيقة. جرّب ضجيج 0 لترى تقارباً شبه تام.",
+    "The SPP solver is section 5: set the true position, pseudorange noise, clock bias and seed, then Run. It generates labeled synthetic pseudoranges from the used satellites and Gauss–Newton solves position+clock, showing iterations, residuals and error vs truth. Try noise 0 for near-perfect convergence.");
+  if(hasEn("nmea","gga","gsv","rmc","vtg","gsa"))return L(
+    "قسم ٦ يحلّل NMEA 0183: الصق جمل GGA/GSA/GSV/RMC/VTG وسيتحقق من مجموع XOR لكل جملة ويفكّ الحقول، أو اضغط العيّنة الاصطناعية للتجربة.",
+    "Section 6 parses NMEA 0183: paste GGA/GSA/GSV/RMC/VTG sentences and it verifies each XOR checksum and decodes the fields, or press the synthetic sample to try it.");
+  if(hasEn("csv","import","export")||hasAr("استيراد","تصدير"))return L(
+    "بقسم ١ الصق CSV بصيغة constellation,prn,az,el,snr[,used] أو ارفع ملفاً (حد 500 صف، حقول مقتبسة مدعومة، أخطاء لكل صف؛ الاستيراد يستبدل الجدول الحالي). التصدير CSV/JSON من نفس القسم، والجلسة كاملة من قسم ١٠.",
+    "In section 1 paste CSV as constellation,prn,az,el,snr[,used] or upload a file (500-row limit, quoted fields, per-row errors; importing replaces the current table). Export CSV/JSON there; full session export is section 10.");
+  if(hasEn("multipath")||hasAr("مسار متعدد"))return L(
+    "مخاطر المسار المتعدد الحالية: "+mpTxt+". بقسم ٩ غيّر ارتفاع الهوائي فوق سطح الانعكاس وارتفاع القمر لترى Δ=2h·sin(el) ودورات الطور عند L1/L2/L5. Δ يكبر مع الارتفاع لكن خطر الانعكاس يقلّ عادةً.",
+    "Current multipath risk: "+mpTxt+". In section 9 change the antenna height above the reflecting plane and the elevation to see Δ=2h·sin(el) and carrier cycles at L1/L2/L5. Δ grows with elevation while reflection risk usually falls.");
+  if(hasEn("satellite","satellites","constellation","constellations")||hasAr("قمر","أقمار","كوكب"))return L(
+    "عندك "+sats.length+" قمراً بالجدول، "+st.used.length+" مستخدماً فوق حجب "+mask
+    +"°، من كوكبات: "+st.consts.join("، ")+". متوسط SNR للمستخدمة "+fmt(st.avgSnr,1)+" dB-Hz.",
+    "You have "+sats.length+" satellites in the table, "+st.used.length+" used above the "
+    +mask+"° mask, from: "+st.consts.join(", ")+". Mean used SNR "+fmt(st.avgSnr,1)+" dB-Hz.");
+  if(hasEn("quality","score")||hasAr("جودة"))return L(
+    "درجة جودة البيانات "+st.qual+"/100 بالصيغة الشفافة المعروضة تحت اللوحة: تعتمد على عدد المستخدمة وHDOP ومتوسط SNR.",
+    "Data-quality score is "+st.qual+"/100 by the transparent formula under the dashboard: used count, HDOP and mean SNR.");
+  if(hasEn("how","help","use","usage")||hasAr("استخدم","شلون","مساعدة","شنو هذا"))return L(
+    "هذا مختبر أبحاث دقة GNSS (LAB 02) من المطور مرتضى. ابدأ من جدول الأقمار وزاوية الحجب، راقب لوحة DOP والدقة، جرّب أوضاع RTK/PPK وخط الأساس، ثم حلّال SPP ومحلّل NMEA وميزانية الأخطاء والمسار المتعدد. كل رقم محسوب فعلياً والعيّنات موسومة اصطناعية.",
+    "This is the GNSS Precision Research Lab (LAB 02) by Developer Mortada. Start with the satellite table and mask, watch the DOP/accuracy dashboard, try RTK/PPK modes and baseline, then the SPP solver, NMEA parser, error budget and multipath lab. Every number is really computed and samples are labeled synthetic.");
+  if(hasEn("developer","mortada","who made","who built")||hasAr("منو","من صنع","مطور","مرتضى"))return L(
+    "هذا المختبر من تطوير المطور مرتضى / Developer Mortada، ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS.",
+    "This lab was developed by Developer Mortada / المطور مرتضى, part of MURTAZA ENGINEERING & TECHNOLOGY LABS.");
+  return null;}
+let sabBusy=false;
+async function sabAsk(q){q=(q||"").trim();if(!q||sabBusy)return;
+  sabAdd(q,"me");
+  const local=sabLocal(q);
+  if(local){sabAdd(local,"bot");return;} // local live-data answers never enter server history
+  sabBusy=true;$("sabSend").disabled=true;
+  const wait=sabAdd(L("صابونة تفكّر…","Sabouna is thinking…"),"bot");
+  const unavailable=L(
+    "عذراً، خدمة صابونة غير متاحة حالياً. أسئلة المختبر المحلية (DOP، الدقة، الأقمار، الاستخدام) تعمل دائماً.",
+    "Sorry, the Sabouna service is unavailable right now. Local lab questions (DOP, accuracy, satellites, usage) always work.");
+  try{const ctl=new AbortController();
+    const timer=setTimeout(()=>ctl.abort(),20000);
+    let res,data;
+    try{res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+      body:JSON.stringify({message:q,project:"lab-gnss-precision",lang:lang,
+        history:generalHistory.slice(-10)})});
+      data=await res.json().catch(()=>({}));} // timeout stays armed over the body
+    finally{clearTimeout(timer);} // cleared only after the body is parsed
+    if(res.ok&&data.reply){wait.textContent=data.reply;
+      generalHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});
+      while(generalHistory.length>20)generalHistory.shift();}
+    else wait.textContent=unavailable; // never surface raw server errors
+  }catch(e){wait.textContent=unavailable;}
+  sabBusy=false;$("sabSend").disabled=false;
+  $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;}
+/* ===== Wiring ===== */
+function renderAll(){renderError();const st=currentState();
+  renderSats();renderDashboard(st);drawSky();renderDop(st);renderModes(st);
+  renderCoords();renderMultipath();renderLog();}
+const CANVAS_LABELS={dopChart:["رسم أعمدة قيم DOP","Bar chart of DOP values"],
+  skyCanvas:["مخطط سماء قطبي لمواقع الأقمار","Polar skyplot of satellite positions"],
+  accChart:["رسم الدقة الأفقية مقابل خط الأساس، محور عمودي لوغاريتمي",
+    "Chart of horizontal accuracy vs baseline, logarithmic vertical axis"],
+  errChart:["رسم أعمدة بواقي ميزانية الأخطاء","Bar chart of error-budget residuals"],
+  mpChart:["رسم طول المسار المتعدد الزائد مقابل الارتفاع",
+    "Chart of multipath excess path vs elevation"]};
+function applyAriaLabels(){
+  Object.keys(CANVAS_LABELS).forEach(id=>{
+    $(id).setAttribute("aria-label",lang==="ar"?CANVAS_LABELS[id][0]:CANVAS_LABELS[id][1]);});
+  $("csvText").setAttribute("aria-label",L("إدخال CSV للأقمار","Satellite CSV input"));
+  $("nmeaText").setAttribute("aria-label",L("إدخال جمل NMEA","NMEA sentences input"));
+  $("csvFile").setAttribute("aria-label",L("استورد ملف CSV","Import CSV file"));
+  $("sabInput").setAttribute("aria-label",L("اسأل صابونة","Ask Sabouna"));
+  $("sabClose").setAttribute("aria-label",L("إغلاق صابونة","Close Sabouna"));
+  $("sabBall").setAttribute("aria-label",L("صابونة AI — مساعدة المختبر","Sabouna AI — lab assistant"));
+  $("secNav").setAttribute("aria-label",L("أقسام المختبر","Lab sections"));}
+function setLang(next){lang=next;document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-ar]").forEach(el=>{
+    el.textContent=lang==="ar"?el.dataset.ar:el.dataset.en;});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  // clear stale status messages instead of leaving them in the old language
+  ["satMsg","sessionMsg","skyInfo","dmsMsg"].forEach(id=>{$(id).innerHTML="";});
+  sabSuggestions();applyAriaLabels();updateProvTags();renderAll();
+  if(lastSPP)renderSPP(); // re-render stored result; no recompute, no duplicate log
+  if($("nmeaText").value.trim())renderNMEA({log:false});}
+$("langBtn").addEventListener("click",()=>setLang(lang==="ar"?"en":"ar"));
+let resizeTimer=null,lastWinW=innerWidth;
+function onViewportChange(force){clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{ // debounced: recompute phone font scaling
+    if(!force&&innerWidth===lastWinW)return; // height-only (URL bar) churn
+    lastWinW=innerWidth;renderAll();
+    if(lastSPP)renderSPP();
+    if($("nmeaText").value.trim())renderNMEA({log:false});},180);}
+addEventListener("resize",()=>onViewportChange(false));
+addEventListener("orientationchange",()=>onViewportChange(true));
+$("maskRange").addEventListener("input",e=>{mask=+e.target.value;
+  $("maskVal").textContent=mask+"°";renderAll();});
+$("addSatBtn").addEventListener("click",()=>{
+  if(sats.length>=500){satError(L("الحد الأقصى 500 قمر.","Maximum 500 satellites."));return;}
+  const prn=num("newPRN",NaN),azRaw=num("newAz",NaN),el=num("newEl",NaN),snr=num("newSNR",NaN);
+  if(!Number.isInteger(prn)||prn<1||prn>999){satError(L(
+    "PRN يجب أن يكون عدداً صحيحاً 1–999.","PRN must be an integer 1–999."));return;}
+  if(!(azRaw>=0&&azRaw<=360)){satError(L("السمت يجب 0–360°.","Azimuth must be 0–360°."));return;}
+  if(!(el>=0&&el<=90)){satError(L("الارتفاع يجب 0–90°.","Elevation must be 0–90°."));return;}
+  if(!(snr>=0&&snr<=70)){satError(L("SNR يجب 0–70 dB-Hz.","SNR must be 0–70 dB-Hz."));return;}
+  const s={constellation:$("newConst").value,prn,az:azRaw===360?0:azRaw,el,snr,used:true};
+  if(sats.some(o=>o.constellation===s.constellation&&o.prn===s.prn)){satError(L(
+    "قمر مكرر: "+s.constellation+" "+s.prn+" موجود أصلاً.",
+    "Duplicate satellite: "+s.constellation+" "+s.prn+" already exists."));return;}
+  sats.push(s);markUserData();$("satMsg").innerHTML="";
+  logEvent("أُضيف قمر "+s.constellation+" "+s.prn,
+    "Added satellite "+s.constellation+" "+s.prn);renderAll();});
+$("resetSats").addEventListener("click",()=>{
+  sats=JSON.parse(JSON.stringify(SAMPLE_SATS));dataSource="synthetic";updateProvTags();
+  logEvent("استُعيدت العيّنة الاصطناعية","Restored the synthetic sample");renderAll();});
+$("importCsvBtn").addEventListener("click",()=>importCSV($("csvText").value));
+$("csvFile").addEventListener("change",e=>{const f=e.target.files[0];
+  e.target.value=""; // allow re-importing the same file
+  if(!f)return;
+  if(f.size>2*1024*1024){satError(L(
+    "الملف أكبر من حد 2MB.","File exceeds the 2MB limit."));return;}
+  f.text().then(t=>{$("csvText").value=t;importCSV(t);})
+    .catch(()=>satError(L("تعذّرت قراءة الملف.","Could not read the file.")));});
+$("exportSatCsv").addEventListener("click",()=>{download("gnss-satellites.csv",satsCSV(),"text/csv");
+  logEvent("صُدّرت الأقمار CSV","Exported satellites CSV");});
+$("exportSatJson").addEventListener("click",()=>{
+  download("gnss-satellites.json",JSON.stringify({
+    lab:"LAB 02 — GNSS Precision Research Lab",developer:"Developer Mortada",
+    provenance:dataSource==="user"?"user-data":"synthetic-sample",
+    syntheticSample:dataSource!=="user",exportedAt:new Date().toISOString(),
+    elevationMaskDeg:mask,satellites:sats},null,2),"application/json");
+  logEvent("صُدّرت الأقمار JSON","Exported satellites JSON");});
+$("skyCanvas").addEventListener("click",e=>{const r=e.target.getBoundingClientRect();
+  const x=(e.clientX-r.left)*($("skyCanvas").width/r.width),
+        y=(e.clientY-r.top)*($("skyCanvas").height/r.height);
+  let best=null,bd=1e9;skyPts.forEach(p=>{const d=Math.hypot(p.x-x,p.y-y);
+    if(d<bd){bd=d;best=p;}});
+  if(best&&bd<40){const s=best.s;
+    $("skyInfo").textContent=s.constellation+" PRN "+s.prn+" · Az "+fmt(s.az,1)
+      +"° · El "+fmt(s.el,1)+"° · SNR "+fmt(s.snr,1)+" dB-Hz · "
+      +(s.used&&s.el>=mask?L("مستخدم","used"):L("غير مستخدم/تحت الحجب","unused/below mask"));}
+  else $("skyInfo").textContent=L("لا قمر قرب النقرة.","No satellite near the click.");});
+["modeSel","baselineInput","ageInput"].forEach(id=>
+  $(id).addEventListener("input",()=>{const st=currentState();
+    renderDashboard(st);renderDop(st);renderModes(st);}));
+[["baselineInput",0,200],["ageInput",0,3600]].forEach(([id,lo,hi])=>{
+  $(id).addEventListener("change",()=>{
+    const raw=num(id,lo),clamped=clamp(raw,lo,hi);
+    if(raw!==clamped)$(id).value=clamped; // reflect the clamp in the field
+    const st=currentState();renderDashboard(st);renderDop(st);renderModes(st);});});
+["cLat","cLon","cH","baseLat","baseLon","baseH","roverLat","roverLon","roverH"].forEach(id=>{
+  $(id).addEventListener("input",renderCoords);
+  $(id).addEventListener("change",()=>{
+    const ci=coordInputs();
+    $("cLat").value=ci.lat;$("cLon").value=ci.lon;$("cH").value=ci.h;
+    $("baseLat").value=ci.base.lat;$("baseLon").value=ci.base.lon;$("baseH").value=ci.base.h;
+    $("roverLat").value=ci.rover.lat;$("roverLon").value=ci.rover.lon;$("roverH").value=ci.rover.h;
+    renderCoords();});});
+["tecInput","errElInput","pressInput","tempInput","rhInput","rxNoiseInput","orbitInput"]
+  .forEach(id=>{$(id).addEventListener("input",renderAll);
+    $(id).addEventListener("change",()=>{
+      const o=errorBudget(errInputsRaw()).inputs;
+      $("tecInput").value=o.tec;$("errElInput").value=o.el;
+      $("pressInput").value=o.press;$("tempInput").value=o.temp;
+      $("rhInput").value=o.rh;$("rxNoiseInput").value=o.rxNoise;
+      $("orbitInput").value=o.orbit;renderAll();});});
+["mpH","mpEl"].forEach(id=>$(id).addEventListener("input",renderAll));
+$("dmsBtn").addEventListener("click",()=>{
+  const r=parseDMSDetailed($("dmsInput").value);
+  if(!r){$("dmsMsg").innerHTML="<span class='err'>"+esc(L(
+    "تعذّر تحليل DMS — جرّب 33°18'54.7\"N (الدقائق/الثواني < 60).",
+    "Could not parse DMS — try 33°18'54.7\"N (minutes/seconds < 60)."))+"</span>";return;}
+  const field=r.isLat===false?"cLon":"cLat"; // E/W -> longitude, N/S -> latitude
+  $(field).value=r.value.toFixed(6);
+  $("dmsMsg").innerHTML="<span class='good'>"+esc(L(
+    "حُلّل DMS إلى "+fmt(r.value,6)+"° وكُتب في حقل "+(field==="cLon"?"خط الطول":"خط العرض")+".",
+    "Parsed DMS to "+fmt(r.value,6)+"° into the "+(field==="cLon"?"longitude":"latitude")+" field."))+"</span>";
+  renderCoords();
+  logEvent("حُلّل DMS إلى "+fmt(r.value,6)+"°","Parsed DMS to "+fmt(r.value,6)+"°");});
+$("runSpp").addEventListener("click",runSPP);
+$("parseNmea").addEventListener("click",renderNMEA);
+$("sampleNmea").addEventListener("click",()=>{$("nmeaText").value=nmeaSample();renderNMEA();});
+$("exportNmea").addEventListener("click",()=>{
+  const recs=renderNMEA({log:false}); // always re-parse the current text
+  if(!recs.length)return; // renderNMEA already showed the empty message; no download
+  download("nmea-parsed.json",JSON.stringify({
+    lab:"LAB 02 — GNSS Precision Research Lab",developer:"Developer Mortada",
+    exportedAt:new Date().toISOString(),rawText:$("nmeaText").value,
+    truncated:!!recs.truncated,totalLines:recs.totalLines,cap:recs.cap,sentences:recs},
+    null,2),"application/json");
+  logEvent("صُدّرت نتيجة NMEA JSON","Exported parsed NMEA JSON");});
+$("exportSession").addEventListener("click",()=>{const st=currentState();
+  const ci=coordInputs(),eb=errorBudget(errInputsRaw());
+  const nmeaRecs=parseNMEA($("nmeaText").value);
+  download("gnss-lab-session.json",JSON.stringify({
+    lab:"LAB 02 — GNSS Precision Research Lab",developer:"Developer Mortada",
+    exportedAt:new Date().toISOString(),language:lang,
+    provenance:dataSource==="user"?"user-data":"synthetic-sample",
+    syntheticSample:dataSource!=="user",maskDeg:mask,
+    satellites:sats,usedCount:st.used.length,dop:st.dop,uereM:st.uere,mode:st.mode,
+    baselineKm:st.base,correctionAgeS:st.age,estimatedAccuracy:st.acc,
+    qualityScore:st.qual,multipathRisk:st.mp.level,
+    spp:lastSPP?{inputs:lastSPP.opts,usedSatellites:lastSPP.used,
+      result:{ok:lastSPP.r.ok,converged:lastSPP.r.converged,
+        redundancy:lastSPP.r.redundancy,errH:lastSPP.r.errH,err3d:lastSPP.r.err3d,
+        clock:lastSPP.r.clock,rmsRes:lastSPP.r.rmsRes,llh:lastSPP.r.llh,
+        enu:lastSPP.r.enu,residuals:lastSPP.r.residuals,iterations:lastSPP.r.iters}}
+      :{inputs:sppInputs(),result:null},
+    coordinates:{lat:ci.lat,lon:ci.lon,h:ci.h,base:ci.base,rover:ci.rover,
+      utm:utm(ci.lat,ci.lon),ecef:llhToEcef(ci.lat,ci.lon,ci.h)},
+    errorBudget:{inputs:eb.inputs,parts:eb.parts},
+    multipath:{antennaHeightM:clamp(num("mpH",1.5),0,100),
+      elevationDeg:clamp(num("mpEl",20),0,90)},
+    nmeaRawText:$("nmeaText").value,nmea:nmeaRecs,
+    nmeaTruncation:{truncated:!!nmeaRecs.truncated,
+      totalLines:nmeaRecs.totalLines,cap:nmeaRecs.cap},
+    events:events.map(e=>({time:e.iso,displayTime:e.t,ar:e.ar,en:e.en}))},
+    null,2),"application/json;charset=utf-8");
+  $("sessionMsg").textContent=L("نُزّلت الجلسة JSON.","Session JSON downloaded.");
+  logEvent("صُدّرت الجلسة كاملة","Exported the full session");});
+$("exportReport").addEventListener("click",()=>{
+  download("gnss-lab-report.txt","\ufeff"+summaryText(),"text/plain;charset=utf-8");
+  $("sessionMsg").textContent=L("نُزّل تقرير الملخص.","Summary report downloaded.");
+  logEvent("نُزّل تقرير ملخص","Downloaded summary report");});
+$("copySummary").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(summaryText());
+    $("sessionMsg").textContent=L("نُسخ الملخص.","Summary copied.");}
+  catch(e){$("sessionMsg").textContent=L(
+    "تعذّر النسخ التلقائي — نزّل التقرير بدلاً من ذلك.",
+    "Auto-copy failed — download the report instead.");}});
+/* Sabouna ball: eyes follow pointer/touch */
+const pupils=document.querySelectorAll("#sabBall .pupil");
+function moveEyes(cx,cy){const r=$("sabBall").getBoundingClientRect();
+  const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy)||1,m=Math.min(4,d/40);
+  pupils.forEach(p=>p.style.transform="translate("+(dx/d*m)+"px,"+(dy/d*m)+"px)");}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchstart",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+let sabOpened=false;
+function setSabOpen(open){const p=$("sabPanel");
+  p.classList.toggle("open",open);
+  $("sabBall").setAttribute("aria-expanded",open?"true":"false");
+  if(open){if(!sabOpened){sabOpened=true;
+      sabAdd(L("هلا! أنا صابونة AI. اسألني عن الـDOP الحالي أو الدقة أو شلون تستخدم أي قسم بالمختبر.",
+               "Hi! I am Sabouna AI. Ask me about the current DOP, accuracy, or how to use any lab section."),"bot");}
+    $("sabInput").focus();}
+  else $("sabBall").focus();}
+$("sabBall").addEventListener("click",()=>
+  setSabOpen(!$("sabPanel").classList.contains("open")));
+$("sabClose").addEventListener("click",()=>setSabOpen(false));
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))setSabOpen(false);});
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();
+  const v=$("sabInput").value;$("sabInput").value="";sabAsk(v);});
+logEvent("فُتح المختبر بعيّنة اصطناعية موسومة ("+sats.length+" قمراً)",
+         "Lab opened with labeled synthetic sample ("+sats.length+" satellites)");
+sabSuggestions();applyAriaLabels();updateProvTags();renderAll();
+}
+</script>
+</body>
+</html>

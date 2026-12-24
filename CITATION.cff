@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "LAB 02 — GNSS Precision Research Lab (مختبر أبحاث دقة GNSS)"
+abstract: "Interactive bilingual university lab in MURTAZA ENGINEERING & TECHNOLOGY LABS (GNSS / Space), by Developer Mortada. Live: https://murtaza-omr.github.io/lab-gnss-precision/"
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-24"
+url: "https://murtaza-omr.github.io/lab-gnss-precision/"
+repository-code: "https://github.com/Murtaza-omr/lab-gnss-precision"
+license: MIT
+keywords:
+  - "MURTAZA ENGINEERING & TECHNOLOGY LABS"
+  - "university lab"
+  - "education"
+  - "bilingual"
